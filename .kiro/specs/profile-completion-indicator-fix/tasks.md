@@ -1,0 +1,110 @@
+# Implementation Plan
+
+- [x] 1. Write bug condition exploration test
+  - **Property 1: Bug Condition** - Real-time Profil Göstəricisi Yenilənməsi
+  - **CRITICAL**: This test MUST FAIL on unfixed code - failure confirms the bug exists
+  - **DO NOT attempt to fix the test or the code when it fails**
+  - **NOTE**: This test encodes the expected behavior - it will validate the fix when it passes after implementation
+  - **GOAL**: Surface counterexamples that demonstrate the bug exists
+  - **Scoped PBT Approach**: For deterministic bugs, scope the property to the concrete failing case(s) to ensure reproducibility
+  - Test implementation details from Bug Condition in design:
+    - Scenario 1: İstifadəçi Profile səhifəsində məlumat dəyişir (avatar, bio əlavə edir) və Dashboard-a qayıdır - göstərici yenilənmir
+    - Scenario 2: İstifadəçi 2 elementi tamamlayıb və səhifəni refresh edir - sistem 80% göstərir (40% əvəzinə)
+    - Scenario 3: İstifadəçi başqa səhifədə profil məlumatını tamamlayır və Dashboard-a qayıdır - göstərici avtomatik yenilənmir
+  - The test assertions should match the Expected Behavior Properties from design:
+    - Dashboard komponenti profil dəyişikliklərindən sonra dərhal yenilənməli və düzgün tamamlanma faizini göstərməlidir
+    - 2 element tamamlanıbsa 40% göstərməlidir (2/5 = 40%)
+    - 4 element tamamlanıbsa 80% göstərməlidir (4/5 = 80%)
+  - Run test on UNFIXED code
+  - **EXPECTED OUTCOME**: Test FAILS (this is correct - it proves the bug exists)
+  - Document counterexamples found to understand root cause:
+    - Dashboard useEffect dependency array yalnız `currentUser?.id` izləyir, `currentUser` obyektinin özünü izləmir
+    - `refreshUser()` funksiyası yalnız auth metadata-nı yeniləyir, profiles cədvəlindən məlumat oxumur
+  - Mark task complete when test is written, run, and failure is documented
+  - _Requirements: 1.1, 1.2, 1.3_
+
+- [x] 2. Write preservation property tests (BEFORE implementing fix)
+  - **Property 2: Preservation** - Profil Hesablama Məntiqi və Feed Funksionallığı
+  - **IMPORTANT**: Follow observation-first methodology
+  - Observe behavior on UNFIXED code for non-buggy inputs:
+    - Feed yüklənməsi və tab switching düzgün işləyir
+    - `profileCompletion()` funksiyası 5 elementi yoxlayır: avatar, bio, field, university, skills
+    - Faiz hesablama formulası `Math.round((score / total) * 100)` istifadə olunur
+    - `getMissingItems()` funksiyası tamamlanmamış elementlərin siyahısını qaytarır
+    - İstifadəçi heç bir profil məlumatı tamamlamayıbsa, sistem 0% göstərir
+    - İstifadəçi profil məlumatını sildiyi zaman göstərici azalır
+  - Write property-based tests capturing observed behavior patterns from Preservation Requirements:
+    - FOR ALL feed əməliyyatları (posts yüklənməsi, tab switching, filter), feed funksionallığı dəyişməz qalmalıdır
+    - FOR ALL profil hesablama əməliyyatları, `profileCompletion()` və `getMissingItems()` məntiqi dəyişməz qalmalıdır
+    - FOR ALL profil məlumatı ilə əlaqəsi olmayan input-lar, davranış dəyişməz qalmalıdır
+  - Property-based testing generates many test cases for stronger guarantees
+  - Run tests on UNFIXED code
+  - **EXPECTED OUTCOME**: Tests PASS (this confirms baseline behavior to preserve)
+  - Mark task complete when tests are written, run, and passing on unfixed code
+  - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6_
+
+- [x] 3. Fix for profil tamamlama göstəricisi real-time yenilənməsi
+
+  - [x] 3.1 Extend refreshUser() in AuthContext.jsx to fetch from both auth and profiles table
+    - Add profiles cədvəlindən məlumat oxumaq: `supabase.from('profiles').select('*').eq('id', user.id).single()`
+    - Birləşdirmək auth metadata və profiles məlumatlarını: `{ ...authUser, ...profileData }`
+    - Update `setCurrentUser()` ilə birləşdirilmiş məlumatları state-ə yazmaq
+    - Optionally extend `mapUser()` funksiyasını ikinci parametr əlavə etmək: `mapUser(user, profileData)`
+    - _Bug_Condition: isBugCondition(input) where input.action === 'profile_update' OR input.action === 'page_refresh' OR input.action === 'return_to_dashboard'_
+    - _Expected_Behavior: refreshUser() SHALL fetch both auth metadata AND profiles table data, merge them, and update currentUser state with complete profile information (avatar, bio, skills, field, university)_
+    - _Preservation: Auth functionality (login, register, logout) SHALL remain unchanged. Only refreshUser() behavior is extended._
+    - _Requirements: 1.1, 1.2, 1.3, 2.1, 2.2, 2.3, 2.4, 2.5_
+
+  - [x] 3.2 Update Dashboard.jsx useEffect dependency array to watch entire currentUser object
+    - Change dependency array from `[feedType, currentUser?.id]` to `[feedType, currentUser]`
+    - This ensures Dashboard re-renders when ANY property of currentUser changes (avatar, bio, skills, etc.)
+    - Keep `refreshUser()` call on mount to ensure fresh data
+    - _Bug_Condition: isBugCondition(input) where Dashboard komponenti currentUser state-indəki dəyişiklikləri izləmir_
+    - _Expected_Behavior: Dashboard SHALL re-render whenever currentUser object changes, triggering profileCompletion() recalculation and displaying updated percentage_
+    - _Preservation: Feed loading logic, tab switching, and post filtering SHALL remain unchanged. Only the dependency array is modified._
+    - _Requirements: 1.1, 1.3, 2.1, 2.4_
+
+  - [x] 3.3 Verify Profile.jsx saveEdit() properly updates AuthContext state
+    - Confirm `saveEdit()` calls `setCurrentUser(prev => ({ ...prev, ...updates }))` after Supabase update
+    - Ensure updates object includes all modified fields: `{ ...form, skills, links }`
+    - Verify localStorage sync happens after Supabase update
+    - No changes needed if already correct - just verification
+    - _Bug_Condition: isBugCondition(input) where Profile səhifəsində məlumat dəyişir amma Dashboard yenilənmir_
+    - _Expected_Behavior: saveEdit() SHALL update both Supabase profiles table AND AuthContext currentUser state, triggering Dashboard re-render via useEffect dependency_
+    - _Preservation: Profile edit functionality (avatar upload, cover upload, form editing) SHALL remain unchanged. Only verification of state update flow._
+    - _Requirements: 1.1, 2.1, 2.4_
+
+  - [x] 3.4 Verify bug condition exploration test now passes
+    - **Property 1: Expected Behavior** - Real-time Profil Göstəricisi Yenilənməsi
+    - **IMPORTANT**: Re-run the SAME test from task 1 - do NOT write a new test
+    - The test from task 1 encodes the expected behavior
+    - When this test passes, it confirms the expected behavior is satisfied:
+      - Dashboard komponenti profil dəyişikliklərindən sonra dərhal yenilənir
+      - 2 element tamamlanıbsa 40% göstərir (düzgün)
+      - 4 element tamamlanıbsa 80% göstərir (düzgün)
+      - Səhifə refresh edildikdən sonra düzgün faiz göstərilir
+    - Run bug condition exploration test from step 1
+    - **EXPECTED OUTCOME**: Test PASSES (confirms bug is fixed)
+    - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5_
+
+  - [x] 3.5 Verify preservation tests still pass
+    - **Property 2: Preservation** - Profil Hesablama Məntiqi və Feed Funksionallığı
+    - **IMPORTANT**: Re-run the SAME tests from task 2 - do NOT write new tests
+    - Run preservation property tests from step 2
+    - **EXPECTED OUTCOME**: Tests PASS (confirms no regressions)
+    - Confirm all preservation requirements still hold:
+      - `profileCompletion()` funksiyası hələ də 5 elementi yoxlayır
+      - Faiz hesablama formulası `Math.round((score / total) * 100)` dəyişməyib
+      - `getMissingItems()` funksiyası düzgün işləyir
+      - Feed funksionallığı (posts yüklənməsi, tab switching) normal işləyir
+      - 0% və profil məlumatı silinməsi halları düzgün işləyir
+    - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6_
+
+- [x] 4. Checkpoint - Ensure all tests pass
+  - Run all tests (exploration + preservation)
+  - Verify Dashboard real-time updates work correctly
+  - Verify feed functionality remains unchanged
+  - Verify profile completion calculation logic is preserved
+  - Test edge cases: 0 elements, 2 elements, 4 elements, 5 elements completed
+  - Test profile data deletion (bio clear, skill removal) - indicator should decrease
+  - Ask the user if questions arise

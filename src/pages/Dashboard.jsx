@@ -35,8 +35,13 @@ export default function Dashboard({ onNavigate }) {
     const [loading, setLoading] = useState(true);
     const [feedType, setFeedType] = useState('all');
 
+    // Refresh user data on mount
     useEffect(() => {
         refreshUser();
+    }, []);
+
+    // Load posts when feedType or currentUser changes
+    useEffect(() => {
         const loadPosts = async () => {
             setLoading(true);
             const allPosts = await postsService.getAll();
@@ -49,7 +54,7 @@ export default function Dashboard({ onNavigate }) {
             setLoading(false);
         };
         loadPosts();
-    }, [feedType, currentUser?.id]);
+    }, [feedType, currentUser]);
 
     const profileCompletion = (u) => {
         if (!u) return 0;

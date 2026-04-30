@@ -110,7 +110,35 @@ export function AuthProvider({ children }) {
 
     const refreshUser = async () => {
         const { data: { user } } = await supabase.auth.getUser();
-        setCurrentUser(mapUser(user));
+        
+        if (!user) {
+            setCurrentUser(null);
+            return;
+        }
+
+        // Fetch profile data from profiles table
+        let profileData = null;
+        try {
+            const { data, error } = await supabase
+                .from('profiles')
+                .select('*')
+                .eq('id', user.id)
+                .single();
+            
+            if (!error && data) {
+                profileData = data;
+            }
+        } catch (err) {
+            console.error('Profile fetch error:', err);
+        }
+
+        // Merge auth metadata and profile data
+        const authUser = mapUser(user);
+        const mergedUser = profileData 
+            ? { ...authUser, ...profileData }
+            : authUser;
+        
+        setCurrentUser(mergedUser);
     };
 
     return (
