@@ -116,36 +116,18 @@ export default function Profile({ params, onNavigate }) {
 
     const isOwnProfile = !params?.userId || params.userId === currentUser?.id;
 
-    // Cari istifadəçinin following siyahısını Supabase-dən çək
+    // Cari istifadəçinin following siyahısını currentUser-dən oxu
     useEffect(() => {
         if (!currentUser?.id) return;
-        supabase
-            .from('profiles')
-            .select('following, followers')
-            .eq('id', currentUser.id)
-            .single()
-            .then(({ data }) => {
-                if (data) setMyFollowing(Array.isArray(data.following) ? data.following : []);
-            });
-    }, [currentUser?.id]);
+        setMyFollowing(Array.isArray(currentUser.following) ? currentUser.following : []);
+    }, [currentUser?.id, currentUser?.following]);
 
     useEffect(() => {
         if (isOwnProfile) {
-            // Əvvəlcə currentUser-i göstər
+            // currentUser artıq App.jsx-də profiles-dan yüklənib
             setTargetUser(currentUser);
-            // Sonra Supabase-dən tam profil məlumatını çək
             if (currentUser?.id) {
-                supabase
-                    .from('profiles')
-                    .select('*')
-                    .eq('id', currentUser.id)
-                    .single()
-                    .then(({ data, error }) => {
-                        if (!error && data) {
-                            setTargetUser(prev => ({ ...prev, ...data }));
-                            setMyFollowing(Array.isArray(data.following) ? data.following : []);
-                        }
-                    });
+                setMyFollowing(Array.isArray(currentUser.following) ? currentUser.following : []);
             }
         } else {
             // Əvvəlcə localStorage-dan göstər (sürətli)

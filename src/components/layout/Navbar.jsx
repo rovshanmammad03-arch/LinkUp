@@ -39,6 +39,12 @@ export default function Navbar({ onNavigate, currentRoute, canGoBack, onBack }) 
 
   useEffect(() => {
     if (!currentUser?.id) return;
+    // currentUser-də avatar varsa birbaşa istifadə et
+    if (currentUser.avatar) {
+      setNavAvatar(currentUser.avatar);
+      return;
+    }
+    // Yoxdursa Supabase-dən çək
     supabase
       .from('profiles')
       .select('avatar')
@@ -47,7 +53,7 @@ export default function Navbar({ onNavigate, currentRoute, canGoBack, onBack }) 
       .then(({ data }) => {
         if (data?.avatar) setNavAvatar(data.avatar);
       });
-  }, [currentUser?.id, currentRoute]);
+  }, [currentUser?.id, currentUser?.avatar, currentRoute]);
 
   useEffect(() => {
     if (!currentUser) return;

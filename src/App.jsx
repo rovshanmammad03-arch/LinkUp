@@ -21,30 +21,55 @@ import Settings from './pages/Settings';
 const MAIN_ROUTES = ['dashboard', 'discover', 'messages', 'notifications', 'landing', 'login', 'register', 'forgot-password'];
 
 function AppContent() {
-    const { currentUser, loading } = useAuth();
+    const { currentUser, loading, setCurrentUser } = useAuth();
     
-    // Qlobal profil məlumatlarını yüklə və yerli DB-yə əlavə et
+    // Login olandan sonra profiles cədvəlindən məlumatları çək və currentUser-ə əlavə et
     useEffect(() => {
-        const fetchProfiles = async () => {
+        if (!currentUser?.id) return;
+        
+        const loadProfile = async () => {
+            try {
+                const { data, error } = await supabase
+                    .from('profiles')
+                    .select('*')
+                    .eq('id', currentUser.id)
+                    .single();
+                if (error) throw error;
+                if (data) {
+                    // currentUser-ə profil məlumatlarını əlavə et
+                    setCurrentUser(prev => ({ ...prev, ...data }));
+                    
+                    // localStorage-ı da yenilə
+                    const localUsers = JSON.parse(localStorage.getItem('lu_users')) || [];
+                    const localUsersMap = new Map(localUsers.map(u => [u.id, u]));
+                    localUsersMap.set(data.id, { ...localUsersMap.get(data.id), ...data });
+                    localStorage.setItem('lu_users', JSON.stringify(Array.from(localUsersMap.values())));
+                }
+            } catch (err) {
+                console.error("Profil yüklənərkən xəta:", err);
+            }
+        };
+        loadProfile();
+
+        // Bütün profilləri də yüklə (başqalarının məlumatları üçün)
+        const fetchAllProfiles = async () => {
             try {
                 const { data, error } = await supabase.from('profiles').select('*');
                 if (error) throw error;
                 if (data && data.length > 0) {
                     const localUsers = JSON.parse(localStorage.getItem('lu_users')) || [];
                     const localUsersMap = new Map(localUsers.map(u => [u.id, u]));
-                    
                     data.forEach(profile => {
                         localUsersMap.set(profile.id, { ...localUsersMap.get(profile.id), ...profile });
                     });
-                    
                     localStorage.setItem('lu_users', JSON.stringify(Array.from(localUsersMap.values())));
                 }
             } catch (err) {
                 console.error("Profillər yüklənərkən xəta:", err);
             }
         };
-        fetchProfiles();
-    }, []);
+        fetchAllProfiles();
+    }, [currentUser?.id]);
 
     const [currentRoute, setCurrentRoute] = useState(() => {
         const saved = localStorage.getItem('currentRoute');
