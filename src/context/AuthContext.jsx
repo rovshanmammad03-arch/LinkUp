@@ -99,8 +99,8 @@ export function AuthProvider({ children }) {
 
     const logout = async () => {
         setCurrentUser(null);
-        localStorage.removeItem('currentRoute');
-        localStorage.removeItem('routeParams');
+        sessionStorage.removeItem('currentRoute');
+        sessionStorage.removeItem('routeParams');
         try {
             await supabase.auth.signOut();
         } catch (error) {

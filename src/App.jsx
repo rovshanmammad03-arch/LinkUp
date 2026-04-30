@@ -72,12 +72,12 @@ function AppContent() {
     }, [currentUser?.id]);
 
     const [currentRoute, setCurrentRoute] = useState(() => {
-        const saved = localStorage.getItem('currentRoute');
+        const saved = sessionStorage.getItem('currentRoute');
         if (saved) return saved;
         return currentUser ? 'dashboard' : 'landing';
     });
     const [routeParams, setRouteParams] = useState(() => {
-        const saved = localStorage.getItem('routeParams');
+        const saved = sessionStorage.getItem('routeParams');
         return saved ? JSON.parse(saved) : {};
     });
     const [prevRoute, setPrevRoute] = useState(null);
@@ -107,8 +107,8 @@ function AppContent() {
 
         setCurrentRoute(route);
         setRouteParams(params);
-        localStorage.setItem('currentRoute', route);
-        localStorage.setItem('routeParams', JSON.stringify(params));
+        sessionStorage.setItem('currentRoute', route);
+        sessionStorage.setItem('routeParams', JSON.stringify(params));
     };
 
     const handleBack = () => {
@@ -119,8 +119,8 @@ function AppContent() {
         setPrevParams({});
         setCurrentRoute(backRoute);
         setRouteParams(backParams);
-        localStorage.setItem('currentRoute', backRoute);
-        localStorage.setItem('routeParams', JSON.stringify(backParams));
+        sessionStorage.setItem('currentRoute', backRoute);
+        sessionStorage.setItem('routeParams', JSON.stringify(backParams));
     };
 
     // Geri düyməsi yalnız alt səhifələrdə görünsün
