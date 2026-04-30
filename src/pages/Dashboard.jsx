@@ -1,10 +1,32 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { DB } from '../services/db';
 import { postsService } from '../services/postsService';
 import PostCard from '../components/feed/PostCard';
 import { Icon } from '@iconify/react';
 import { useTranslation } from 'react-i18next';
+
+function PostSkeleton() {
+    return (
+        <div className="glass-card rounded-3xl p-5 animate-pulse">
+            <div className="flex items-center gap-3 mb-4">
+                <div className="w-10 h-10 rounded-full bg-neutral-200 dark:bg-white/10" />
+                <div className="flex-1">
+                    <div className="h-3 w-32 bg-neutral-200 dark:bg-white/10 rounded mb-2" />
+                    <div className="h-2 w-20 bg-neutral-100 dark:bg-white/5 rounded" />
+                </div>
+            </div>
+            <div className="space-y-2 mb-4">
+                <div className="h-3 w-full bg-neutral-200 dark:bg-white/10 rounded" />
+                <div className="h-3 w-4/5 bg-neutral-200 dark:bg-white/10 rounded" />
+                <div className="h-3 w-3/5 bg-neutral-100 dark:bg-white/5 rounded" />
+            </div>
+            <div className="flex gap-4 pt-3 border-t border-black/5 dark:border-white/5">
+                <div className="h-3 w-12 bg-neutral-100 dark:bg-white/5 rounded" />
+                <div className="h-3 w-12 bg-neutral-100 dark:bg-white/5 rounded" />
+            </div>
+        </div>
+    );
+}
 
 export default function Dashboard({ onNavigate }) {
     const { currentUser, refreshUser } = useAuth();
@@ -111,16 +133,29 @@ export default function Dashboard({ onNavigate }) {
             </div>
 
             <div className="space-y-8">
-                {posts.map((post, index) => (
-                    <PostCard 
-                        key={post.id} 
-                        post={post} 
-                        index={index} 
-                        onDelete={(id) => setPosts(prev => prev.filter(p => p.id !== id))} 
-                        onUpdate={(updatedPost) => setPosts(prev => prev.map(p => p.id === updatedPost.id ? updatedPost : p))} 
-                        onNavigate={onNavigate}
-                    />
-                ))}
+                {loading ? (
+                    <>
+                        <PostSkeleton />
+                        <PostSkeleton />
+                        <PostSkeleton />
+                    </>
+                ) : posts.length === 0 ? (
+                    <div className="text-center py-16 text-neutral-400 dark:text-neutral-600">
+                        <Icon icon="mdi:post-outline" className="text-5xl mb-3 mx-auto" />
+                        <p className="text-sm font-medium">{feedType === 'following' ? 'Takip etdiklərinizin paylaşımı yoxdur' : 'Hələ heç bir paylaşım yoxdur'}</p>
+                    </div>
+                ) : (
+                    posts.map((post, index) => (
+                        <PostCard 
+                            key={post.id} 
+                            post={post} 
+                            index={index} 
+                            onDelete={(id) => setPosts(prev => prev.filter(p => p.id !== id))} 
+                            onUpdate={(updatedPost) => setPosts(prev => prev.map(p => p.id === updatedPost.id ? updatedPost : p))} 
+                            onNavigate={onNavigate}
+                        />
+                    ))
+                )}
             </div>
 
             <div className="text-center py-12">
