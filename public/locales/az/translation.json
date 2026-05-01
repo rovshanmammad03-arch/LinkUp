@@ -23,14 +23,14 @@
     "badge": "Azərbaycanın ilk peşə əlaqə platforması",
     "heroTitle1": "Öz sahəndəki",
     "heroTitle2": "insanları tap",
-    "heroDesc": "Universitetdə oxuyursan, amma eyni sahədə olan digər insanlarla tanış ola bilmirsən? LinkUp ilə bacarıqlı insanları tap, birlikdə layihələr qur, inkişaf et.",
+    "heroDesc": "Universitetdə oxuyursan, amma eyni sahədə olan digər insanlarla tanış ola bilmirsən? Lumify ilə bacarıqlı insanları tap, birlikdə layihələr qur, inkişaf et.",
     "freeRegister": "Pulsuz Qeydiyyat",
     "exploreBtn": "Platformanı Kəşf Et",
     "users": "İstifadəçi",
     "projects": "Layihə",
     "universities": "Universitet",
-    "whyLinkUp": "Niyə LinkUp?",
-    "whyLinkUpPrefix": "Niyə",
+    "whyLumify": "Niyə Lumify?",
+    "whyLumifyPrefix": "Niyə",
     "notJustSocial": "Sadəcə sosial şəbəkə deyil — öz sahəndə inkişaf etmək üçün lazım olan hər şey bir yerdə.",
     "howItWorks": "Necə işləyir?",
     "howItWorksPrefix": "Necə",
@@ -39,18 +39,18 @@
     "readyJoinHighlight": "Qoşul.",
     "readyDesc": "Sən də öz sahəndə olan insanlarla tanış ol, birlikdə layihələr qur.",
     "registerNow": "İndi Qeydiyyat Ol",
-    "footer": "© 2025 LinkUp. Bütün hüquqlar qorunur.",
+    "footer": "© 2025 Lumify. Bütün hüquqlar qorunur.",
     "testimonialsTitle": "Tələbələr nə deyir",
     "testimonials": {
       "t1": {
         "name": "Aytən Həsənova",
         "role": "Kompüter Elmləri, BDU",
-        "quote": "LinkUp sayəsində dizayn layihəm üçün günlər içində proqramçı tapdım. Bacarıq əsaslı axtarış inanılmaz dərəcədə dəqiqdir."
+        "quote": "Lumify sayəsində dizayn layihəm üçün günlər içində proqramçı tapdım. Bacarıq əsaslı axtarış inanılmaz dərəcədə dəqiqdir."
       },
       "t2": {
         "name": "Rauf Əliyev",
         "role": "Dizayn, ADA Universiteti",
-        "quote": "Startup ideyam üçün komanda üzvü tapmaqda çətinlik çəkirdim. LinkUp məni tam doğru insanlarla birləşdirdi."
+        "quote": "Startup ideyam üçün komanda üzvü tapmaqda çətinlik çəkirdim. Lumify məni tam doğru insanlarla birləşdirdi."
       },
       "t3": {
         "name": "Nigar Quliyeva",
@@ -270,7 +270,7 @@
     "copied": "Kopyalandı",
     "socialNetworks": "Sosial Şəbəkələr",
     "more": "Daha çox",
-    "footer": "LinkUp ilə dünyanı paylaşın",
+    "footer": "Lumify ilə dünyanı paylaşın",
     "sharedPost": "Bu paylaşımı sənə göndərdim: [Post]"
   },
   "newPost": {

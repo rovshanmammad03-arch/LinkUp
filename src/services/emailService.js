@@ -51,12 +51,12 @@ export async function sendVerificationEmail(email, code) {
 function formatVerificationEmail(email, code) {
     return `
 To: ${email}
-From: LinkUp <noreply@linkup.az>
-Subject: Verify Your LinkUp Account
+From: Lumify <noreply@lumify.one>
+Subject: Verify Your Lumify Account
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Welcome to LinkUp! 🎉
+Welcome to Lumify! 🎉
 
 Thank you for registering. To complete your account setup, please verify your email address.
 
@@ -76,7 +76,7 @@ Instructions:
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 Best regards,
-The LinkUp Team
+The Lumify Team
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 `;

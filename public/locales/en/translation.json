@@ -23,14 +23,14 @@
     "badge": "Azerbaijan's first professional networking platform",
     "heroTitle1": "Find people in",
     "heroTitle2": "your field",
-    "heroDesc": "Are you studying at university but can't meet others in your field? With LinkUp, find talented people, build projects together, and grow.",
+    "heroDesc": "Are you studying at university but can't meet others in your field? With Lumify, find talented people, build projects together, and grow.",
     "freeRegister": "Sign Up Free",
     "exploreBtn": "Explore Platform",
     "users": "Users",
     "projects": "Projects",
     "universities": "Universities",
-    "whyLinkUp": "Why LinkUp?",
-    "whyLinkUpPrefix": "Why",
+    "whyLumify": "Why Lumify?",
+    "whyLumifyPrefix": "Why",
     "notJustSocial": "Not just a social network — everything you need to grow in your field, all in one place.",
     "howItWorks": "How does it work?",
     "howItWorksPrefix": "How does it",
@@ -39,18 +39,18 @@
     "readyJoinHighlight": "Join.",
     "readyDesc": "Meet people in your field and build projects together.",
     "registerNow": "Register Now",
-    "footer": "© 2025 LinkUp. All rights reserved.",
+    "footer": "© 2025 Lumify. All rights reserved.",
     "testimonialsTitle": "What students say",
     "testimonials": {
       "t1": {
         "name": "Ayten Hasanova",
         "role": "Computer Science, BDU",
-        "quote": "LinkUp helped me find a developer for my design project within days. The skill-based search is incredibly accurate."
+        "quote": "Lumify helped me find a developer for my design project within days. The skill-based search is incredibly accurate."
       },
       "t2": {
         "name": "Rauf Aliyev",
         "role": "Design, ADA University",
-        "quote": "I was struggling to find teammates for my startup idea. LinkUp connected me with exactly the right people."
+        "quote": "I was struggling to find teammates for my startup idea. Lumify connected me with exactly the right people."
       },
       "t3": {
         "name": "Nigar Guliyeva",
@@ -267,7 +267,7 @@
     "copied": "Copied",
     "socialNetworks": "Social Networks",
     "more": "More",
-    "footer": "Share the world with LinkUp",
+    "footer": "Share the world with Lumify",
     "sharedPost": "I shared this post with you: [Post]"
   },
   "newPost": {

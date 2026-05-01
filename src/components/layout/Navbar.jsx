@@ -168,7 +168,7 @@ export default function Navbar({ onNavigate, currentRoute, canGoBack, onBack }) 
             <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-brand-500 to-purple-500 flex items-center justify-center">
               <Icon icon="mdi:link-variant" className="text-white text-lg" />
             </div>
-            <span className="font-semibold text-base">LinkUp</span>
+            <span className="font-semibold text-base">Lumify</span>
           </div>
           <div className="hidden md:flex items-center gap-1">
             <button onClick={() => document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' })} className="nav-link">{t('nav.features')}</button>
@@ -229,7 +229,7 @@ export default function Navbar({ onNavigate, currentRoute, canGoBack, onBack }) 
             <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-brand-500 to-purple-500 flex items-center justify-center">
               <Icon icon="mdi:link-variant" className="text-white text-lg" />
             </div>
-            <span className="font-semibold text-base hidden sm:inline">LinkUp</span>
+            <span className="font-semibold text-base hidden sm:inline">Lumify</span>
           </div>
         </div>
 
@@ -503,8 +503,8 @@ export default function Navbar({ onNavigate, currentRoute, canGoBack, onBack }) 
                       },
                       body: JSON.stringify({
                         access_key: 'a0fc5d9d-6163-4a6a-9a39-847b0134db94',
-                        subject: supportSubject || 'LinkUp Dəstək / Şikayət',
-                        from_name: currentUser?.name || 'LinkUp İstifadəçisi',
+                        subject: supportSubject || 'Lumify Dəstək / Şikayət',
+                        from_name: currentUser?.name || 'Lumify İstifadəçisi',
                         email: currentUser?.email,
                         message: `İstifadəçi: ${currentUser?.name}\nE-poçt: ${currentUser?.email}\n\nMövzu: ${supportSubject || 'Bildirilməyib'}\n\nMesaj:\n${supportMessage}`
                       })

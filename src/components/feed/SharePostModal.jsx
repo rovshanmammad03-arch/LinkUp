@@ -24,7 +24,7 @@ export default function SharePostModal({ post, onClose }) {
 
     useScrollLock(true);
 
-    const postUrl = `https://linkup.social/post/${post.id}`;
+    const postUrl = `https://lumify.one/post/${post.id}`;
 
     useEffect(() => {
         const followingIds = currentUser?.following || [];

@@ -23,14 +23,14 @@
     "badge": "Azerbaycan'ın ilk profesyonel bağlantı platformu",
     "heroTitle1": "Alanındaki",
     "heroTitle2": "insanları bul",
-    "heroDesc": "Üniversitede okuyorsun ama aynı alanda insanlarla tanışamıyor musun? LinkUp ile yetenekli insanları bul, birlikte projeler kur, gelişin.",
+    "heroDesc": "Üniversitede okuyorsun ama aynı alanda insanlarla tanışamıyor musun? Lumify ile yetenekli insanları bul, birlikte projeler kur, gelişin.",
     "freeRegister": "Ücretsiz Kayıt",
     "exploreBtn": "Platformu Keşfet",
     "users": "Kullanıcı",
     "projects": "Proje",
     "universities": "Üniversite",
-    "whyLinkUp": "Neden LinkUp?",
-    "whyLinkUpPrefix": "Neden",
+    "whyLumify": "Neden Lumify?",
+    "whyLumifyPrefix": "Neden",
     "notJustSocial": "Sadece sosyal ağ değil — alanında gelişmek için ihtiyacın olan her şey bir arada.",
     "howItWorks": "Nasıl çalışır?",
     "howItWorksPrefix": "Nasıl",
@@ -39,18 +39,18 @@
     "readyJoinHighlight": "Katıl.",
     "readyDesc": "Sen de alanındaki insanlarla tanış, birlikte projeler kur.",
     "registerNow": "Şimdi Kayıt Ol",
-    "footer": "© 2025 LinkUp. Tüm hakları saklıdır.",
+    "footer": "© 2025 Lumify. Tüm hakları saklıdır.",
     "testimonialsTitle": "Öğrenciler ne diyor",
     "testimonials": {
       "t1": {
         "name": "Ayten Hasanova",
         "role": "Bilgisayar Bilimleri, BDU",
-        "quote": "LinkUp sayesinde tasarım projem için günler içinde bir geliştirici buldum. Beceri tabanlı arama inanılmaz derecede doğru."
+        "quote": "Lumify sayesinde tasarım projem için günler içinde bir geliştirici buldum. Beceri tabanlı arama inanılmaz derecede doğru."
       },
       "t2": {
         "name": "Rauf Aliyev",
         "role": "Tasarım, ADA Üniversitesi",
-        "quote": "Startup fikrim için ekip üyesi bulmakta zorlanıyordum. LinkUp beni tam doğru insanlarla buluşturdu."
+        "quote": "Startup fikrim için ekip üyesi bulmakta zorlanıyordum. Lumify beni tam doğru insanlarla buluşturdu."
       },
       "t3": {
         "name": "Nigar Guliyeva",
@@ -267,7 +267,7 @@
     "copied": "Kopyalandı",
     "socialNetworks": "Sosyal Ağlar",
     "more": "Daha fazla",
-    "footer": "LinkUp ile dünyayı paylaşın",
+    "footer": "Lumify ile dünyayı paylaşın",
     "sharedPost": "Bu gönderiyi sana gönderdim: [Post]"
   },
   "newPost": {

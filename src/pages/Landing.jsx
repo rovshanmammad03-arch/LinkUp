@@ -237,7 +237,7 @@ function FeaturesSection() {
             {t('nav.features')}
           </span>
           <h2 className="text-3xl md:text-4xl font-semibold tracking-tight mb-4 text-white">
-            {t('landing.whyLinkUpPrefix')} <span className="gradient-text">LinkUp</span>?
+            {t('landing.whyLinkUpPrefix')} <span className="gradient-text">Lumify</span>?
           </h2>
           <p className="text-neutral-400 font-light max-w-xl mx-auto">{t('landing.notJustSocial')}</p>
         </div>
@@ -464,7 +464,7 @@ function Footer({ onNavigate, scrollToSection }) {
               <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-brand-500 to-purple-500 flex items-center justify-center">
                 <Icon icon="mdi:link-variant" className="text-white text-base" />
               </div>
-              <span className="font-semibold text-white">LinkUp</span>
+              <span className="font-semibold text-white">Lumify</span>
             </div>
             <p className="text-neutral-500 text-sm font-light">{t('landing.footerTagline')}</p>
           </div>
