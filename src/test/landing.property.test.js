@@ -46,7 +46,7 @@ const EXISTING_LANDING_KEYS = [
   'landing.users',
   'landing.projects',
   'landing.universities',
-  'landing.whyLinkUpPrefix',
+  'landing.whyLumifyPrefix',
   'landing.notJustSocial',
   'landing.howItWorksPrefix',
   'landing.howItWorksSuffix',

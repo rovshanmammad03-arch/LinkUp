@@ -237,7 +237,7 @@ function FeaturesSection() {
             {t('nav.features')}
           </span>
           <h2 className="text-3xl md:text-4xl font-semibold tracking-tight mb-4 text-white">
-            {t('landing.whyLinkUpPrefix')} <span className="gradient-text">Lumify</span>?
+            {t('landing.whyLumifyPrefix')} <span className="gradient-text">Lumify</span>?
           </h2>
           <p className="text-neutral-400 font-light max-w-xl mx-auto">{t('landing.notJustSocial')}</p>
         </div>

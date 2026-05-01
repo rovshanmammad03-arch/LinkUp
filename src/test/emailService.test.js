@@ -32,7 +32,7 @@ describe('Email Service - Unit Tests', () => {
             const loggedContent = consoleLogSpy.mock.calls.flat().join('\n');
             expect(loggedContent).toContain('test@example.com');
             expect(loggedContent).toContain('123456');
-            expect(loggedContent).toContain('LinkUp');
+            expect(loggedContent).toContain('Lumify');
         });
 
         it('should include verification code in email template', async () => {
@@ -43,11 +43,11 @@ describe('Email Service - Unit Tests', () => {
             expect(loggedContent).toContain(code);
         });
 
-        it('should include platform branding (LinkUp)', async () => {
+        it('should include platform branding (Lumify)', async () => {
             await sendVerificationEmail('test@example.com', '123456');
             
             const loggedContent = consoleLogSpy.mock.calls.flat().join('\n');
-            expect(loggedContent).toContain('LinkUp');
+            expect(loggedContent).toContain('Lumify');
         });
 
         it('should include instructions in email', async () => {

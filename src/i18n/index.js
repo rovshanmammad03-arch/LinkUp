@@ -17,7 +17,7 @@ i18n
     detection: {
       order: ['localStorage', 'navigator'],
       caches: ['localStorage'],
-      lookupLocalStorage: 'linkup_lang',
+      lookupLocalStorage: 'lumify_lang',
     },
     interpolation: {
       escapeValue: false,
