@@ -1243,7 +1243,6 @@ export default function Profile({ params, onNavigate }) {
                                 const u = DB.get('users').find(x => x.id === uid);
                                 if (!u) return null;
                                 const isMe = u.id === currentUser?.id;
-                                if (isMe) return null;
                                 const isFollowed = myFollowing.includes(u.id);
                                 
                                 return (
