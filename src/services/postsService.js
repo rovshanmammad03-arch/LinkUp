@@ -44,6 +44,22 @@ export const postsService = {
         }
     },
 
+    // Postu ID-yə görə çək
+    async getById(postId) {
+        try {
+            const { data, error } = await supabase
+                .from('posts')
+                .select('*')
+                .eq('id', postId)
+                .single();
+            if (error) throw error;
+            return mapPost(data);
+        } catch (err) {
+            console.error('postsService.getById error:', err);
+            return null;
+        }
+    },
+
     // Post yarat
     async create(postData) {
         const newPost = {

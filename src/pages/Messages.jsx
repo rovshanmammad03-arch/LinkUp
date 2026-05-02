@@ -3,10 +3,12 @@ import { useAuth } from '../context/AuthContext';
 import { DB, getUser, initials, uid, addNotification } from '../services/db';
 import { supabase } from '../services/supabaseClient';
 import { projectsService } from '../services/projectsService';
+import { postsService } from '../services/postsService';
 import { Icon } from '@iconify/react';
 import { useTranslation } from 'react-i18next';
 import AddMemberModal from '../components/messages/AddMemberModal';
 import EmptyState from '../components/common/EmptyState';
+import PostCard from '../components/feed/PostCard';
 
 function translateField(field, t) {
     const map = {
@@ -33,6 +35,9 @@ export default function Messages({ params, onNavigate }) {
     const [showManageTeam, setShowManageTeam] = useState(false);
     const [showAddMember, setShowAddMember] = useState(false);
     const [addMemberError, setAddMemberError] = useState('');
+    const [viewingPost, setViewingPost] = useState(null);
+    const [loadingPostId, setLoadingPostId] = useState(null);
+
     const scrollRef = useRef();
     const imageInputRef = useRef();
     const selectedUserIdRef = useRef(selectedUserId);
@@ -300,6 +305,17 @@ export default function Messages({ params, onNavigate }) {
 
     const selectedUserConvo = conversations.find(c => c.user.id === selectedUserId);
     const selectedProjectConvo = projectConversations.find(c => c.project.id === selectedProjectId);
+
+    const handleViewPost = async (postId) => {
+        setLoadingPostId(postId);
+        const fullPost = await postsService.getById(postId);
+        if (fullPost) {
+            setViewingPost(fullPost);
+        } else {
+            alert('Paylaşım tapılmadı və ya silinib.');
+        }
+        setLoadingPostId(null);
+    };
 
     const handleSend = async () => {
         if (!msgText.trim()) return;
@@ -788,9 +804,14 @@ export default function Messages({ params, onNavigate }) {
                                                 {/* Shared Post code */}
                                                 {sharedPost && (
                                                     <div
-                                                        onClick={() => onNavigate('dashboard', { postId: sharedPost.id })}
-                                                        className={`cursor-pointer overflow-hidden rounded-2xl border border-black/8 dark:border-white/10 bg-white dark:bg-[#121212] transition-all hover:border-black/15 dark:hover:border-white/20 hover:shadow-md active:scale-95 group/post w-64 ${isMe ? 'self-end' : 'self-start'}`}
+                                                        onClick={() => handleViewPost(sharedPost.id)}
+                                                        className={`cursor-pointer relative overflow-hidden rounded-2xl border border-black/8 dark:border-white/10 bg-white dark:bg-[#121212] transition-all hover:border-black/15 dark:hover:border-white/20 hover:shadow-md active:scale-95 group/post w-64 ${isMe ? 'self-end' : 'self-start'}`}
                                                     >
+                                                        {loadingPostId === sharedPost.id && (
+                                                            <div className="absolute inset-0 bg-white/50 dark:bg-black/50 flex items-center justify-center z-10 backdrop-blur-sm">
+                                                                <Icon icon="mdi:loading" className="animate-spin text-3xl text-brand-500" />
+                                                            </div>
+                                                        )}
                                                         <div className="p-3 pb-2 border-b border-black/5 dark:border-white/5">
                                                             <div className="flex items-center gap-2">
                                                                 <div className={`w-5 h-5 rounded-full bg-gradient-to-br ${getUser(sharedPost.authorId)?.grad || 'from-neutral-500 to-neutral-600'} flex items-center justify-center text-[8px] font-black text-white shrink-0 overflow-hidden`}>
@@ -950,6 +971,27 @@ export default function Messages({ params, onNavigate }) {
                 )}
             </div>
         </div>
+
+        {viewingPost && (
+            <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
+                <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" onClick={() => setViewingPost(null)}></div>
+                <div className="relative z-10 w-full max-w-2xl max-h-[90vh] overflow-y-auto custom-scrollbar rounded-[32px] anim-up">
+                    <PostCard 
+                        post={viewingPost} 
+                        index={0}
+                        onUpdate={(updated) => setViewingPost(updated)} 
+                        onNavigate={(route, params) => {
+                            setViewingPost(null);
+                            onNavigate(route, params);
+                        }} 
+                    />
+                </div>
+                <button onClick={() => setViewingPost(null)} className="absolute top-4 right-4 md:top-6 md:right-6 w-12 h-12 flex items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 transition-all z-[210]">
+                    <Icon icon="mdi:close" className="text-2xl" />
+                </button>
+            </div>
+        )}
+
         {showAddMember && selectedProjectConvo && (
             <AddMemberModal
                 projectId={selectedProjectId}
