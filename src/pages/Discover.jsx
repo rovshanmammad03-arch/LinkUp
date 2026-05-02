@@ -101,7 +101,11 @@ export default function Discover({ onNavigate }) {
 
         // Update Supabase
         try {
-            await supabase.from('profiles').update({ following: newMyFollowing }).eq('id', currentUser.id);
+            const { error: updateErr } = await supabase.from('profiles').update({ following: newMyFollowing }).eq('id', currentUser.id);
+            if (updateErr) {
+                console.error("Supabase update error:", updateErr);
+                alert("Yeniləmə xətası: " + updateErr.message);
+            }
             
             // This might fail due to RLS, but we don't want it to block the UI
             supabase.from('profiles').update({ followers: newTargetFollowers }).eq('id', targetId).then(({error}) => {
