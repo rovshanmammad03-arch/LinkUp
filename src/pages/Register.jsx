@@ -16,18 +16,34 @@ export default function Register({ onNavigate, onRegisterDone }) {
     const [field, setField] = useState('');
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
+    const [showPassword, setShowPassword] = useState(false);
+
+    // Şifrə gücü hesabla
+    const getPasswordStrength = (pwd) => {
+        if (!pwd) return null;
+        if (pwd.length < 6) return { level: 'weak', label: 'Çox zəif', color: 'bg-red-500', width: '25%' };
+        if (pwd.length < 8) return { level: 'fair', label: 'Zəif', color: 'bg-orange-500', width: '50%' };
+        const hasUpper = /[A-Z]/.test(pwd);
+        const hasNumber = /[0-9]/.test(pwd);
+        const hasSpecial = /[^A-Za-z0-9]/.test(pwd);
+        const score = (hasUpper ? 1 : 0) + (hasNumber ? 1 : 0) + (hasSpecial ? 1 : 0);
+        if (score >= 2) return { level: 'strong', label: 'Güclü', color: 'bg-emerald-500', width: '100%' };
+        return { level: 'medium', label: 'Orta', color: 'bg-yellow-500', width: '75%' };
+    };
+
+    const strength = getPasswordStrength(password);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError('');
 
         if (!isValidEmail(email)) {
-            setError('Please enter a valid email address (e.g. user@domain.com).');
+            setError('Düzgün e-poçt ünvanı daxil edin (məs. user@domain.com).');
             return;
         }
 
-        if (password.length < 6) {
-            setError(t('forgotPassword.errors.passwordTooShort') || 'Şifrə minimum 6 simvol olmalıdır');
+        if (password.length < 8) {
+            setError('Şifrə minimum 8 simvol olmalıdır');
             return;
         }
 
@@ -64,54 +80,130 @@ export default function Register({ onNavigate, onRegisterDone }) {
             </div>
 
             <div className="glass-card rounded-2xl p-6 sm:p-8 border border-white/10 shadow-2xl">
-                <form onSubmit={handleSubmit} className="space-y-4">
+                <form onSubmit={handleSubmit} className="space-y-4" autoComplete="on">
                     {error && (
                         <div className="bg-red-500/10 border border-red-500/20 text-red-400 text-xs p-3 rounded-lg flex items-center gap-2">
                             <Icon icon="mdi:alert-circle-outline" /> {error}
                         </div>
                     )}
+
+                    {/* Ad / Soyad */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                         <div>
-                            <label className="text-xs text-neutral-400 mb-1 block">{t('auth.name')}</label>
-                            <input type="text" className="input-field" placeholder={t('auth.namePlaceholder')} value={name} onChange={(e) => setName(e.target.value)} required />
+                            <label htmlFor="reg-name" className="text-xs text-neutral-400 mb-1 block">{t('auth.name')}</label>
+                            <input
+                                id="reg-name"
+                                type="text"
+                                className="input-field"
+                                placeholder={t('auth.namePlaceholder')}
+                                value={name}
+                                onChange={(e) => setName(e.target.value)}
+                                autoComplete="given-name"
+                                required
+                            />
                         </div>
                         <div>
-                            <label className="text-xs text-neutral-400 mb-1 block">{t('auth.surname')}</label>
-                            <input type="text" className="input-field" placeholder={t('auth.surnamePlaceholder')} value={surname} onChange={(e) => setSurname(e.target.value)} required />
+                            <label htmlFor="reg-surname" className="text-xs text-neutral-400 mb-1 block">{t('auth.surname')}</label>
+                            <input
+                                id="reg-surname"
+                                type="text"
+                                className="input-field"
+                                placeholder={t('auth.surnamePlaceholder')}
+                                value={surname}
+                                onChange={(e) => setSurname(e.target.value)}
+                                autoComplete="family-name"
+                                required
+                            />
                         </div>
                     </div>
+
+                    {/* E-poçt */}
                     <div>
-                        <label className="text-xs text-neutral-400 mb-1 block">{t('auth.email')}</label>
+                        <label htmlFor="reg-email" className="text-xs text-neutral-400 mb-1 block">{t('auth.email')}</label>
                         <input
-                            type="text"
+                            id="reg-email"
+                            type="email"
                             className="input-field"
                             placeholder={t('auth.emailPlaceholder')}
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
+                            autoComplete="email"
+                            inputMode="email"
                             required
                         />
                     </div>
+
+                    {/* Şifrə */}
                     <div>
-                        <label className="text-xs text-neutral-400 mb-1 block">{t('auth.password')}</label>
-                        <input type="password" className="input-field" placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} required />
+                        <label htmlFor="reg-password" className="text-xs text-neutral-400 mb-1 block">{t('auth.password')}</label>
+                        <div className="relative">
+                            <input
+                                id="reg-password"
+                                type={showPassword ? 'text' : 'password'}
+                                className="input-field pr-12"
+                                placeholder="Minimum 8 simvol"
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                autoComplete="new-password"
+                                minLength={8}
+                                required
+                            />
+                            <button
+                                type="button"
+                                onClick={() => setShowPassword(v => !v)}
+                                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-neutral-300 transition-colors p-1"
+                                tabIndex={-1}
+                                aria-label={showPassword ? 'Şifrəni gizlə' : 'Şifrəni göstər'}
+                            >
+                                <Icon icon={showPassword ? 'mdi:eye-off-outline' : 'mdi:eye-outline'} className="text-lg" />
+                            </button>
+                        </div>
+
+                        {/* Şifrə gücü göstəricisi */}
+                        {password.length > 0 && strength && (
+                            <div className="mt-2 space-y-1">
+                                <div className="h-1.5 w-full bg-white/10 rounded-full overflow-hidden">
+                                    <div
+                                        className={`h-full rounded-full transition-all duration-300 ${strength.color}`}
+                                        style={{ width: strength.width }}
+                                    />
+                                </div>
+                                <p className={`text-[10px] font-semibold ${
+                                    strength.level === 'weak' ? 'text-red-400' :
+                                    strength.level === 'fair' ? 'text-orange-400' :
+                                    strength.level === 'medium' ? 'text-yellow-400' :
+                                    'text-emerald-400'
+                                }`}>
+                                    {strength.label}
+                                    {strength.level === 'weak' || strength.level === 'fair'
+                                        ? ' — minimum 8 simvol lazımdır'
+                                        : ''}
+                                </p>
+                            </div>
+                        )}
                     </div>
+
+                    {/* Universitet / İxtisas */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                         <div>
-                            <label className="text-xs text-neutral-400 mb-1 block">
+                            <label htmlFor="reg-university" className="text-xs text-neutral-400 mb-1 block">
                                 {t('auth.university')}
                                 <span className="ml-1 text-neutral-600">({t('auth.optional')})</span>
                             </label>
                             <input
+                                id="reg-university"
                                 type="text"
                                 className="input-field"
                                 placeholder={t('auth.universityPlaceholder')}
                                 value={university}
                                 onChange={(e) => setUniversity(e.target.value)}
+                                autoComplete="organization"
                             />
                         </div>
                         <div>
-                            <label className="text-xs text-neutral-400 mb-1 block">{t('auth.field')}</label>
+                            <label htmlFor="reg-field" className="text-xs text-neutral-400 mb-1 block">{t('auth.field')}</label>
                             <input
+                                id="reg-field"
                                 type="text"
                                 className="input-field"
                                 placeholder={t('auth.fieldPlaceholder')}
@@ -121,6 +213,7 @@ export default function Register({ onNavigate, onRegisterDone }) {
                             />
                         </div>
                     </div>
+
                     <button
                         type="submit"
                         className="btn-primary w-full py-3 mt-4 text-base flex items-center justify-center gap-2 shadow-xl shadow-brand-500/30 disabled:opacity-50"

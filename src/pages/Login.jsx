@@ -10,6 +10,7 @@ export default function Login({ onNavigate }) {
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
+    const [showPassword, setShowPassword] = useState(false);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -36,34 +37,55 @@ export default function Login({ onNavigate }) {
             </div>
 
             <div className="glass-card rounded-2xl p-6 sm:p-8 border border-white/10 shadow-2xl">
-                <form onSubmit={handleSubmit} className="space-y-5">
+                <form onSubmit={handleSubmit} className="space-y-5" autoComplete="on">
                     {error && (
                         <div className="bg-red-500/10 border border-red-500/20 text-red-400 text-xs p-3 rounded-lg flex items-center gap-2">
                             <Icon icon="mdi:alert-circle-outline" /> {error}
                         </div>
                     )}
+
+                    {/* E-poçt — type="email" brauzer autocompleteni aktivləşdirir */}
                     <div>
-                        <label className="text-xs text-neutral-400 mb-1.5 block">{t('auth.email')}</label>
+                        <label htmlFor="login-email" className="text-xs text-neutral-400 mb-1.5 block">{t('auth.email')}</label>
                         <input
+                            id="login-email"
                             type="email"
                             className="input-field"
                             placeholder={t('auth.emailPlaceholder')}
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
+                            autoComplete="email"
+                            inputMode="email"
                             required
                         />
                     </div>
+
+                    {/* Şifrə — göz işarəsi */}
                     <div>
-                        <label className="text-xs text-neutral-400 mb-1.5 block">{t('auth.password')}</label>
-                        <input
-                            type="password"
-                            className="input-field"
-                            placeholder="••••••••"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            required
-                        />
+                        <label htmlFor="login-password" className="text-xs text-neutral-400 mb-1.5 block">{t('auth.password')}</label>
+                        <div className="relative">
+                            <input
+                                id="login-password"
+                                type={showPassword ? 'text' : 'password'}
+                                className="input-field pr-12"
+                                placeholder="••••••••"
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                autoComplete="current-password"
+                                required
+                            />
+                            <button
+                                type="button"
+                                onClick={() => setShowPassword(v => !v)}
+                                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-neutral-300 transition-colors p-1"
+                                tabIndex={-1}
+                                aria-label={showPassword ? 'Şifrəni gizlə' : 'Şifrəni göstər'}
+                            >
+                                <Icon icon={showPassword ? 'mdi:eye-off-outline' : 'mdi:eye-outline'} className="text-lg" />
+                            </button>
+                        </div>
                     </div>
+
                     <button
                         type="button"
                         onClick={() => onNavigate('forgot-password')}
@@ -71,8 +93,9 @@ export default function Login({ onNavigate }) {
                     >
                         {t('forgotPassword.forgotLink')}
                     </button>
-                    <button 
-                        type="submit" 
+
+                    <button
+                        type="submit"
                         disabled={loading}
                         className="btn-primary w-full py-3 mt-4 text-base flex items-center justify-center gap-2 shadow-xl shadow-brand-500/30 disabled:opacity-50"
                     >

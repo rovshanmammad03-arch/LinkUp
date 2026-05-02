@@ -20,13 +20,18 @@ export default function Settings({ onNavigate }) {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [pwdError, setPwdError] = useState('');
   const [pwdSuccess, setPwdSuccess] = useState('');
+  const [showOldPwd, setShowOldPwd] = useState(false);
+  const [showNewPwd, setShowNewPwd] = useState(false);
+  const [showConfirmPwd, setShowConfirmPwd] = useState(false);
   
   const [newEmail, setNewEmail] = useState('');
   const [emailPassword, setEmailPassword] = useState('');
+  const [showEmailPwd, setShowEmailPwd] = useState(false);
   const [emailError, setEmailError] = useState('');
   const [emailSuccess, setEmailSuccess] = useState('');
-  const [deleteStep, setDeleteStep] = useState(0); // 0=none, 1=confirm, 2=password
+  const [deleteStep, setDeleteStep] = useState(0);
   const [deletePassword, setDeletePassword] = useState('');
+  const [showDeletePwd, setShowDeletePwd] = useState(false);
   const [deleteError, setDeleteError] = useState('');
 
   const handleEmailChange = (e) => {
@@ -64,6 +69,11 @@ export default function Settings({ onNavigate }) {
 
     if (newPassword !== confirmPassword) {
       setPwdError(t('settingsPage.pwdMismatch'));
+      return;
+    }
+
+    if (newPassword.length < 8) {
+      setPwdError('Yeni şifrə minimum 8 simvol olmalıdır');
       return;
     }
 
@@ -181,13 +191,18 @@ export default function Settings({ onNavigate }) {
               </div>
               <div>
                 <label className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">{t('settingsPage.emailPassword')}</label>
-                <input 
-                  type="password" 
-                  value={emailPassword}
-                  onChange={(e) => setEmailPassword(e.target.value)}
-                  className="w-full bg-neutral-100 dark:bg-neutral-800 border border-transparent focus:border-brand-500 focus:bg-white dark:focus:bg-neutral-900 rounded-xl px-4 py-2 text-sm text-neutral-900 dark:text-white transition-all outline-none"
-                  required
-                />
+                <div className="relative">
+                  <input 
+                    type={showEmailPwd ? 'text' : 'password'}
+                    value={emailPassword}
+                    onChange={(e) => setEmailPassword(e.target.value)}
+                    className="w-full bg-neutral-100 dark:bg-neutral-800 border border-transparent focus:border-brand-500 focus:bg-white dark:focus:bg-neutral-900 rounded-xl px-4 py-2 pr-11 text-sm text-neutral-900 dark:text-white transition-all outline-none"
+                    required
+                  />
+                  <button type="button" onClick={() => setShowEmailPwd(v => !v)} tabIndex={-1} className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors">
+                    <Icon icon={showEmailPwd ? 'mdi:eye-off-outline' : 'mdi:eye-outline'} className="text-lg" />
+                  </button>
+                </div>
               </div>
               <div className="pt-2">
                 <button type="submit" className="btn-primary w-full sm:w-auto">
@@ -216,35 +231,50 @@ export default function Settings({ onNavigate }) {
               )}
               <div>
                 <label className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">{t('settingsPage.oldPassword')}</label>
-                <input 
-                  type="password" 
-                  value={oldPassword}
-                  onChange={(e) => setOldPassword(e.target.value)}
-                  className="w-full bg-neutral-100 dark:bg-neutral-800 border border-transparent focus:border-brand-500 focus:bg-white dark:focus:bg-neutral-900 rounded-xl px-4 py-2 text-sm text-neutral-900 dark:text-white transition-all outline-none"
-                  required
-                />
+                <div className="relative">
+                  <input 
+                    type={showOldPwd ? 'text' : 'password'}
+                    value={oldPassword}
+                    onChange={(e) => setOldPassword(e.target.value)}
+                    className="w-full bg-neutral-100 dark:bg-neutral-800 border border-transparent focus:border-brand-500 focus:bg-white dark:focus:bg-neutral-900 rounded-xl px-4 py-2 pr-11 text-sm text-neutral-900 dark:text-white transition-all outline-none"
+                    required
+                  />
+                  <button type="button" onClick={() => setShowOldPwd(v => !v)} tabIndex={-1} className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors">
+                    <Icon icon={showOldPwd ? 'mdi:eye-off-outline' : 'mdi:eye-outline'} className="text-lg" />
+                  </button>
+                </div>
               </div>
               <div>
                 <label className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">{t('settingsPage.newPassword')}</label>
-                <input 
-                  type="password" 
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  className="w-full bg-neutral-100 dark:bg-neutral-800 border border-transparent focus:border-brand-500 focus:bg-white dark:focus:bg-neutral-900 rounded-xl px-4 py-2 text-sm text-neutral-900 dark:text-white transition-all outline-none"
-                  required
-                  minLength={8}
-                />
+                <div className="relative">
+                  <input 
+                    type={showNewPwd ? 'text' : 'password'}
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    className="w-full bg-neutral-100 dark:bg-neutral-800 border border-transparent focus:border-brand-500 focus:bg-white dark:focus:bg-neutral-900 rounded-xl px-4 py-2 pr-11 text-sm text-neutral-900 dark:text-white transition-all outline-none"
+                    required
+                    minLength={8}
+                  />
+                  <button type="button" onClick={() => setShowNewPwd(v => !v)} tabIndex={-1} className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors">
+                    <Icon icon={showNewPwd ? 'mdi:eye-off-outline' : 'mdi:eye-outline'} className="text-lg" />
+                  </button>
+                </div>
               </div>
               <div>
                 <label className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">{t('settingsPage.confirmPassword')}</label>
-                <input 
-                  type="password" 
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="w-full bg-neutral-100 dark:bg-neutral-800 border border-transparent focus:border-brand-500 focus:bg-white dark:focus:bg-neutral-900 rounded-xl px-4 py-2 text-sm text-neutral-900 dark:text-white transition-all outline-none"
-                  required
-                  minLength={8}
-                />
+                <div className="relative">
+                  <input 
+                    type={showConfirmPwd ? 'text' : 'password'}
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    className="w-full bg-neutral-100 dark:bg-neutral-800 border border-transparent focus:border-brand-500 focus:bg-white dark:focus:bg-neutral-900 rounded-xl px-4 py-2 pr-11 text-sm text-neutral-900 dark:text-white transition-all outline-none"
+                    required
+                    minLength={8}
+                  />
+                  <button type="button" onClick={() => setShowConfirmPwd(v => !v)} tabIndex={-1} className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors">
+                    <Icon icon={showConfirmPwd ? 'mdi:eye-off-outline' : 'mdi:eye-outline'} className="text-lg" />
+                  </button>
+                </div>
               </div>
               <div className="pt-2">
                 <button type="submit" className="btn-primary w-full sm:w-auto">
@@ -324,14 +354,19 @@ export default function Settings({ onNavigate }) {
               )}
               
               <div className="mb-6">
-                <input 
-                  type="password" 
-                  value={deletePassword}
-                  onChange={(e) => setDeletePassword(e.target.value)}
-                  placeholder={t('settingsPage.oldPassword')}
-                  className="w-full bg-neutral-100 dark:bg-neutral-800 border border-transparent focus:border-red-500 focus:bg-white dark:focus:bg-neutral-900 rounded-xl px-4 py-2 text-sm text-neutral-900 dark:text-white transition-all outline-none"
-                  required
-                />
+                <div className="relative">
+                  <input 
+                    type={showDeletePwd ? 'text' : 'password'}
+                    value={deletePassword}
+                    onChange={(e) => setDeletePassword(e.target.value)}
+                    placeholder={t('settingsPage.oldPassword')}
+                    className="w-full bg-neutral-100 dark:bg-neutral-800 border border-transparent focus:border-red-500 focus:bg-white dark:focus:bg-neutral-900 rounded-xl px-4 py-2 pr-11 text-sm text-neutral-900 dark:text-white transition-all outline-none"
+                    required
+                  />
+                  <button type="button" onClick={() => setShowDeletePwd(v => !v)} tabIndex={-1} className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors">
+                    <Icon icon={showDeletePwd ? 'mdi:eye-off-outline' : 'mdi:eye-outline'} className="text-lg" />
+                  </button>
+                </div>
               </div>
 
               <div className="flex gap-3">
