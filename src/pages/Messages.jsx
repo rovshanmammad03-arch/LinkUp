@@ -207,12 +207,15 @@ export default function Messages({ params, onNavigate }) {
         }
     }, [selectedUserId, selectedProjectId, tab, loadChatMsgs]);
 
+    const sharedPostsCacheRef = useRef({});
+
     // Mesajlardakı paylaşımları (shared posts) Supabase-dən yüklə
     useEffect(() => {
         const fetchMissingPosts = async () => {
+            const cache = sharedPostsCacheRef.current;
             const missingIds = chatMsgs
                 .map(m => m.postId)
-                .filter(id => id && !sharedPostsCache[id]);
+                .filter(id => id && !cache[id]);
             
             if (missingIds.length === 0) return;
 
@@ -227,7 +230,10 @@ export default function Messages({ params, onNavigate }) {
                     data.forEach(p => {
                         newPosts[p.id] = { id: p.id, authorId: p.author_id, caption: p.caption };
                     });
+                    sharedPostsCacheRef.current = { ...cache, ...newPosts };
                     setSharedPostsCache(prev => ({ ...prev, ...newPosts }));
+                } else {
+                    console.warn('No posts found for ids:', uniqueIds);
                 }
             } catch (err) {
                 console.error('Error fetching shared posts:', err);
@@ -771,6 +777,10 @@ export default function Messages({ params, onNavigate }) {
                                                     {new Date(m.ts).toLocaleTimeString([], { timeStyle: 'short' })}
                                                 </span>
 
+                                                {m.postId && !sharedPost && (
+                                                    <span className="text-brand-500 text-[10px] mt-1 font-medium bg-brand-500/10 px-2 py-0.5 rounded-full">Post yüklənir... ({m.postId})</span>
+                                                )}
+
                                                 {/* Shared Post code would go here identically */}
                                                 {sharedPost && (
                                                     <div
@@ -785,7 +795,7 @@ export default function Messages({ params, onNavigate }) {
                                                                 </div>
                                                                 <span className="text-[10px] font-bold text-neutral-700 dark:text-neutral-300">{getUser(sharedPost.authorId)?.name}</span>
                                                             </div>
-                                                            <p className="text-[11px] text-neutral-500 dark:text-neutral-400 line-clamp-2 leading-relaxed">Pyləşməyə baxın: "{sharedPost.caption}"</p>
+                                                            <p className="text-[11px] text-neutral-500 dark:text-neutral-400 line-clamp-2 leading-relaxed">Paylaşım: "{sharedPost.caption || 'Şəkilli post'}"</p>
                                                         </div>
                                                     </div>
                                                 )}
