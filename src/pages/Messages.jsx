@@ -25,6 +25,7 @@ export default function Messages({ params, onNavigate }) {
     const [conversations, setConversations] = useState([]);
     const [projectConversations, setProjectConversations] = useState([]);
     const [chatMsgs, setChatMsgs] = useState([]);
+    const [sharedPostsCache, setSharedPostsCache] = useState({});
     const [selectedUserId, setSelectedUserId] = useState(params?.userId || null);
     const [selectedProjectId, setSelectedProjectId] = useState(params?.projectId || null);
     const [msgText, setMsgText] = useState('');
@@ -205,6 +206,35 @@ export default function Messages({ params, onNavigate }) {
             setChatMsgs([]);
         }
     }, [selectedUserId, selectedProjectId, tab, loadChatMsgs]);
+
+    // Mesajlardakı paylaşımları (shared posts) Supabase-dən yüklə
+    useEffect(() => {
+        const fetchMissingPosts = async () => {
+            const missingIds = chatMsgs
+                .map(m => m.postId)
+                .filter(id => id && !sharedPostsCache[id]);
+            
+            if (missingIds.length === 0) return;
+
+            const uniqueIds = [...new Set(missingIds)];
+            try {
+                const { data } = await supabase
+                    .from('posts')
+                    .select('id, author_id, caption')
+                    .in('id', uniqueIds);
+                if (data && data.length > 0) {
+                    const newPosts = {};
+                    data.forEach(p => {
+                        newPosts[p.id] = { id: p.id, authorId: p.author_id, caption: p.caption };
+                    });
+                    setSharedPostsCache(prev => ({ ...prev, ...newPosts }));
+                }
+            } catch (err) {
+                console.error('Error fetching shared posts:', err);
+            }
+        };
+        fetchMissingPosts();
+    }, [chatMsgs]);
 
     // Supabase real-time subscription
     useEffect(() => {
@@ -686,7 +716,7 @@ export default function Messages({ params, onNavigate }) {
                                     const isSystem = m.from === 'system';
                                     const isMe = m.from === currentUser?.id;
                                     const sender = isSystem ? null : getUser(m.from);
-                                    const sharedPost = m.postId ? DB.get('posts').find(p => p.id === m.postId) : null;
+                                    const sharedPost = m.postId ? sharedPostsCache[m.postId] : null;
                                     const showSenderInfo = tab === 'projects' && !isMe && !isSystem && (i === 0 || chatMsgs[i - 1].from !== m.from);
 
                                     if (isSystem) {
