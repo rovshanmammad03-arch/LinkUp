@@ -34,7 +34,37 @@ function AppContent() {
                     .select('*')
                     .eq('id', currentUser.id)
                     .single();
-                if (error) throw error;
+                    
+                if (error && error.code === 'PGRST116') {
+                    console.log("Profil tapılmadı, yenisi yaradılır...");
+                    const localUsers = JSON.parse(localStorage.getItem('lu_users')) || [];
+                    const localUser = localUsers.find(u => u.id === currentUser.id);
+                    
+                    const newProfile = localUser || {
+                        id: currentUser.id,
+                        email: currentUser.email || '',
+                        name: currentUser.user_metadata?.name || 'İstifadəçi',
+                        university: '',
+                        field: '',
+                        level: 'Başlanğıc',
+                        bio: '',
+                        grad: 'from-brand-500 to-purple-500',
+                        skills: [],
+                        links: [],
+                        views: 0,
+                        followers: [],
+                        following: [],
+                        verified: false,
+                        createdAt: Date.now()
+                    };
+                    
+                    await supabase.from('profiles').insert([newProfile]);
+                    setCurrentUser(prev => ({ ...prev, ...newProfile }));
+                    return;
+                } else if (error) {
+                    throw error;
+                }
+                
                 if (data) {
                     // currentUser-ə profil məlumatlarını əlavə et
                     setCurrentUser(prev => ({ ...prev, ...data }));
