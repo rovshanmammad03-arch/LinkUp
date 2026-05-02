@@ -223,12 +223,12 @@ export default function Messages({ params, onNavigate }) {
             try {
                 const { data } = await supabase
                     .from('posts')
-                    .select('id, author_id, caption')
+                    .select('id, author_id, caption, image')
                     .in('id', uniqueIds);
                 if (data && data.length > 0) {
                     const newPosts = {};
                     data.forEach(p => {
-                        newPosts[p.id] = { id: p.id, authorId: p.author_id, caption: p.caption };
+                        newPosts[p.id] = { id: p.id, authorId: p.author_id, caption: p.caption, image: p.image };
                     });
                     sharedPostsCacheRef.current = { ...cache, ...newPosts };
                     setSharedPostsCache(prev => ({ ...prev, ...newPosts }));
@@ -761,13 +761,15 @@ export default function Messages({ params, onNavigate }) {
                                                     <span className="text-[10px] font-bold text-neutral-500 dark:text-neutral-400 mb-1 ml-1">{sender?.name}</span>
                                                 )}
 
-                                                {m.image ? (
+                                                {m.image && !m.postId && (
                                                     <img
                                                         src={m.image}
                                                         className={`rounded-2xl border border-black/5 dark:border-white/5 opacity-90 hover:opacity-100 transition-opacity max-w-[260px] max-h-[260px] object-cover cursor-pointer shadow-sm ${isMe ? 'self-end rounded-br-sm' : 'self-start rounded-bl-sm'}`}
                                                         onClick={() => window.open(m.image, '_blank')}
                                                     />
-                                                ) : (
+                                                )}
+
+                                                {!m.image && !m.postId && m.text && (
                                                     <div className={`ig-bubble shadow-sm ${isMe ? 'ig-bubble-me rounded-br-sm' : 'ig-bubble-them rounded-bl-sm'}`}>
                                                         {m.text}
                                                     </div>
@@ -778,24 +780,34 @@ export default function Messages({ params, onNavigate }) {
                                                 </span>
 
                                                 {m.postId && !sharedPost && (
-                                                    <span className="text-brand-500 text-[10px] mt-1 font-medium bg-brand-500/10 px-2 py-0.5 rounded-full">Post yüklənir... ({m.postId})</span>
+                                                    <div className={`w-64 h-32 bg-black/5 dark:bg-white/5 rounded-2xl animate-pulse flex items-center justify-center ${isMe ? 'self-end' : 'self-start'}`}>
+                                                        <Icon icon="mdi:loading" className="animate-spin text-xl text-neutral-400" />
+                                                    </div>
                                                 )}
 
-                                                {/* Shared Post code would go here identically */}
+                                                {/* Shared Post code */}
                                                 {sharedPost && (
                                                     <div
                                                         onClick={() => onNavigate('dashboard', { postId: sharedPost.id })}
-                                                        className={`cursor-pointer overflow-hidden rounded-2xl border border-black/8 dark:border-white/10 bg-white dark:bg-[#121212] transition-all hover:border-black/15 dark:hover:border-white/20 hover:shadow-md active:scale-95 group/post mt-2 w-64 ${isMe ? 'self-end' : 'self-start'}`}
+                                                        className={`cursor-pointer overflow-hidden rounded-2xl border border-black/8 dark:border-white/10 bg-white dark:bg-[#121212] transition-all hover:border-black/15 dark:hover:border-white/20 hover:shadow-md active:scale-95 group/post w-64 ${isMe ? 'self-end' : 'self-start'}`}
                                                     >
-                                                        {/* Post preview simplified */}
-                                                        <div className="p-3">
-                                                            <div className="flex items-center gap-2 mb-2">
-                                                                <div className={`w-4 h-4 rounded-full bg-gradient-to-br ${getUser(sharedPost.authorId)?.grad} flex items-center justify-center text-[6px] font-black text-white`}>
-                                                                    {initials(getUser(sharedPost.authorId)?.name)}
+                                                        <div className="p-3 pb-2 border-b border-black/5 dark:border-white/5">
+                                                            <div className="flex items-center gap-2">
+                                                                <div className={`w-5 h-5 rounded-full bg-gradient-to-br ${getUser(sharedPost.authorId)?.grad || 'from-neutral-500 to-neutral-600'} flex items-center justify-center text-[8px] font-black text-white shrink-0 overflow-hidden`}>
+                                                                    {getUser(sharedPost.authorId)?.avatar ? <img src={getUser(sharedPost.authorId).avatar} className="w-full h-full object-cover" /> : initials(getUser(sharedPost.authorId)?.name)}
                                                                 </div>
-                                                                <span className="text-[10px] font-bold text-neutral-700 dark:text-neutral-300">{getUser(sharedPost.authorId)?.name}</span>
+                                                                <span className="text-xs font-bold text-neutral-900 dark:text-white truncate">{getUser(sharedPost.authorId)?.name || 'İstifadəçi'}</span>
                                                             </div>
-                                                            <p className="text-[11px] text-neutral-500 dark:text-neutral-400 line-clamp-2 leading-relaxed">Paylaşım: "{sharedPost.caption || 'Şəkilli post'}"</p>
+                                                        </div>
+                                                        {sharedPost.image && (
+                                                            <div className="w-full aspect-square bg-neutral-100 dark:bg-[#222]">
+                                                                <img src={sharedPost.image} className="w-full h-full object-cover" />
+                                                            </div>
+                                                        )}
+                                                        <div className="p-3 pt-2">
+                                                            <p className="text-[11px] text-neutral-600 dark:text-neutral-300 line-clamp-2 leading-relaxed">
+                                                                {sharedPost.caption || t('share.sharedPost')}
+                                                            </p>
                                                         </div>
                                                     </div>
                                                 )}
