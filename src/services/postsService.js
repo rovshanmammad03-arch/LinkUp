@@ -1,5 +1,5 @@
 import { supabase } from './supabaseClient';
-import { uid } from './db';
+import { uid, DB } from './db';
 
 // Supabase formatını lokal formata çevir
 const mapPost = (p) => ({

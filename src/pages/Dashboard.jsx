@@ -45,6 +45,7 @@ export default function Dashboard({ onNavigate }) {
         const loadPosts = async () => {
             setLoading(true);
             const allPosts = await postsService.getAll();
+            console.log('Yüklənən postlar:', allPosts);
             if (feedType === 'following' && currentUser) {
                 const myFollowing = Array.isArray(currentUser.following) ? currentUser.following : [];
                 setPosts(allPosts.filter(p => myFollowing.includes(p.authorId) || p.authorId === currentUser.id));
