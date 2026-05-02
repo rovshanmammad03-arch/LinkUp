@@ -20,6 +20,9 @@ import Settings from './pages/Settings';
 // Əsas naviqasiya səhifələri — bunlarda geri düyməsi görünmür
 const MAIN_ROUTES = ['dashboard', 'discover', 'messages', 'notifications', 'landing', 'login', 'register', 'forgot-password'];
 
+// Geri düyməsinin görünməli olduğu ikinci dərəcəli səhifələr
+const SECONDARY_ROUTES = ['profile', 'settings', 'new-project', 'new-post', 'notifications'];
+
 function AppContent() {
     const { currentUser, loading, setCurrentUser } = useAuth();
     
@@ -111,28 +114,25 @@ function AppContent() {
         const saved = sessionStorage.getItem('routeParams');
         return saved ? JSON.parse(saved) : {};
     });
-    const [prevRoute, setPrevRoute] = useState(null);
-    const [prevParams, setPrevParams] = useState({});
+    // Naviqasiya tarixçəsi stack kimi saxlanır: [{ route, params }, ...]
+    const [historyStack, setHistoryStack] = useState([]);
     const [showOnboarding, setShowOnboarding] = useState(false);
     const [dashboardRefreshKey, setDashboardRefreshKey] = useState(0);
 
     const handleNavigate = (route, params = {}, clearHistory = false) => {
         if (clearHistory) {
-            setPrevRoute(null);
-            setPrevParams({});
-        } else if (route !== currentRoute || JSON.stringify(params) !== JSON.stringify(routeParams)) {
-            // Yalnız əsas olmayan səhifədən gəlirsə prev saxla
-            if (!MAIN_ROUTES.includes(currentRoute)) {
-                setPrevRoute(currentRoute);
-                setPrevParams(routeParams);
-            } else if (!MAIN_ROUTES.includes(route)) {
-                // Əsas səhifədən alt səhifəyə keçirsə prev saxla
-                setPrevRoute(currentRoute);
-                setPrevParams(routeParams);
-            } else {
-                // Əsas səhifədən əsas səhifəyə keçirsə prev sıfırla
-                setPrevRoute(null);
-                setPrevParams({});
+            // Əsas nav keçidlərində tarixi sıfırla
+            setHistoryStack([]);
+        } else {
+            const isGoingToSecondary = SECONDARY_ROUTES.includes(route);
+            const isSameRoute = route === currentRoute && JSON.stringify(params) === JSON.stringify(routeParams);
+            
+            if (isGoingToSecondary && !isSameRoute) {
+                // İkinci dərəcəli səhifəyə gedəndə cari mövqeyi stack-ə əlavə et
+                setHistoryStack(prev => [...prev, { route: currentRoute, params: routeParams }]);
+            } else if (!isGoingToSecondary) {
+                // Əsas səhifəyə gedəndə tarixi sıfırla
+                setHistoryStack([]);
             }
         }
 
@@ -143,21 +143,20 @@ function AppContent() {
     };
 
     const handleBack = () => {
-        if (!prevRoute) return;
-        const backRoute = prevRoute;
-        const backParams = prevParams;
-        setPrevRoute(null);
-        setPrevParams({});
-        setCurrentRoute(backRoute);
-        setRouteParams(backParams);
-        sessionStorage.setItem('currentRoute', backRoute);
-        sessionStorage.setItem('routeParams', JSON.stringify(backParams));
+        if (historyStack.length === 0) return;
+        const newStack = [...historyStack];
+        const prev = newStack.pop();
+        setHistoryStack(newStack);
+        setCurrentRoute(prev.route);
+        setRouteParams(prev.params);
+        sessionStorage.setItem('currentRoute', prev.route);
+        sessionStorage.setItem('routeParams', JSON.stringify(prev.params));
     };
 
-    // Geri düyməsi yalnız alt səhifələrdə görünsün
+    // Geri düyməsi yalnız ikinci dərəcəli səhifələrdə və tarixçə varsa görünsün
     // Profile xüsusi hal: öz profilindəsə göstərmə, başqasının profilindəsə göstər
     const isOwnProfile = currentRoute === 'profile' && (!routeParams?.userId || routeParams?.userId === currentUser?.id);
-    const canGoBack = !MAIN_ROUTES.includes(currentRoute) && !!prevRoute && !isOwnProfile;
+    const canGoBack = SECONDARY_ROUTES.includes(currentRoute) && historyStack.length > 0 && !isOwnProfile;
 
     if (loading) return null;
 

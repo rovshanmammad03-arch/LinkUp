@@ -240,7 +240,7 @@ export default function Navbar({ onNavigate, currentRoute, canGoBack, onBack }) 
           <button onClick={() => onNavigate('discover', {}, true)} className={`nav-link ${currentRoute === 'discover' ? 'active' : ''}`}>
             <Icon icon="mdi:compass-outline" className="mr-1.5 text-lg" /> {t('nav.discover')}
           </button>
-          <button onClick={() => onNavigate('new-post', {}, true)} className="nav-link">
+          <button onClick={() => onNavigate('new-post')} className="nav-link">
             <Icon icon="mdi:plus-circle-outline" className="mr-1.5 text-lg" /> {t('nav.share')}
           </button>
           <button onClick={() => onNavigate('messages', {}, true)} className={`nav-link relative ${currentRoute === 'messages' ? 'active' : ''}`}>
@@ -399,7 +399,7 @@ export default function Navbar({ onNavigate, currentRoute, canGoBack, onBack }) 
           <button onClick={() => onNavigate('discover', {}, true)} className={`flex flex-col items-center gap-0.5 p-2 ${currentRoute === 'discover' ? 'text-brand-400' : 'text-neutral-500'}`}>
             <Icon icon="mdi:compass-outline" className="text-xl" /><span className="text-[10px]">{t('nav.discover')}</span>
           </button>
-          <button onClick={() => onNavigate('new-post', {}, true)} className="flex flex-col items-center gap-0.5 p-2 text-neutral-500">
+          <button onClick={() => onNavigate('new-post')} className="flex flex-col items-center gap-0.5 p-2 text-neutral-500">
             <Icon icon="mdi:plus-circle-outline" className="text-xl" /><span className="text-[10px]">{t('nav.share')}</span>
           </button>
           <button onClick={() => onNavigate('messages', {}, true)} className={`flex flex-col items-center gap-0.5 p-2 relative ${currentRoute === 'messages' ? 'text-brand-400' : 'text-neutral-500'}`}>
