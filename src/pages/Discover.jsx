@@ -87,6 +87,9 @@ export default function Discover({ onNavigate }) {
         const newUsers = [...users];
         newUsers[targetIdx] = { ...targetUser, followers: newTargetFollowers };
         setUsers(newUsers);
+        
+        // Optimistically update currentUser so the button changes instantly
+        setCurrentUser(prev => ({ ...prev, following: newMyFollowing }));
 
         // Update localStorage
         const localUsers = DB.get('users');
@@ -98,10 +101,12 @@ export default function Discover({ onNavigate }) {
 
         // Update Supabase
         try {
-            await Promise.all([
-                supabase.from('profiles').update({ following: newMyFollowing }).eq('id', currentUser.id),
-                supabase.from('profiles').update({ followers: newTargetFollowers }).eq('id', targetId),
-            ]);
+            await supabase.from('profiles').update({ following: newMyFollowing }).eq('id', currentUser.id);
+            
+            // This might fail due to RLS, but we don't want it to block the UI
+            supabase.from('profiles').update({ followers: newTargetFollowers }).eq('id', targetId).then(({error}) => {
+                if (error) console.error("Target followers RLS blocked:", error.message);
+            });
 
             if (!isFollowing) {
                 addNotification({
@@ -113,7 +118,6 @@ export default function Discover({ onNavigate }) {
                     routeParams: { userId: currentUser.id },
                 });
             }
-            refreshUser();
         } catch (err) {
             console.error('Follow update error in Discover:', err);
         }

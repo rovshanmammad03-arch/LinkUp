@@ -203,6 +203,7 @@ export default function Profile({ params, onNavigate }) {
         if (userList.open) {
             setUserList(prev => ({ ...prev }));
         }
+        setCurrentUser(prev => ({ ...prev, following: newMyFollowing }));
 
         // localStorage sinxronlaşdır
         const allUsers = DB.get('users');
@@ -214,14 +215,12 @@ export default function Profile({ params, onNavigate }) {
 
         // Supabase-ə yaz
         try {
-            await Promise.all([
-                supabase.from('profiles')
-                    .update({ following: newMyFollowing })
-                    .eq('id', currentUser.id),
-                supabase.from('profiles')
-                    .update({ followers: newTargetFollowers })
-                    .eq('id', targetId),
-            ]);
+            await supabase.from('profiles').update({ following: newMyFollowing }).eq('id', currentUser.id);
+            
+            // This might fail due to RLS, but we don't want it to block the UI
+            supabase.from('profiles').update({ followers: newTargetFollowers }).eq('id', targetId).then(({error}) => {
+                if (error) console.error("Target followers RLS blocked:", error.message);
+            });
 
             // Follow bildirişi göndər
             if (!isFollowing) {
@@ -238,6 +237,7 @@ export default function Profile({ params, onNavigate }) {
             console.error('Follow update error:', err);
             // Xəta olarsa geri al
             setMyFollowing(myFollowing);
+            setCurrentUser(prev => ({ ...prev, following: myFollowing }));
             if (targetId === targetUser?.id) {
                 setTargetUser(prev => ({ ...prev, followers: targetFollowers }));
             }
