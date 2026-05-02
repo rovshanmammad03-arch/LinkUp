@@ -66,6 +66,7 @@ function AppContent() {
                 }
                 
                 if (data) {
+                    console.log("LOAD_PROFILE_DATA:", data.following);
                     // currentUser-ə profil məlumatlarını əlavə et
                     setCurrentUser(prev => ({ ...prev, ...data }));
                     

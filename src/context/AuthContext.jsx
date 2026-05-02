@@ -24,7 +24,13 @@ export function AuthProvider({ children }) {
 
         // Listen for auth changes
         const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-            setCurrentUser(mapUser(session?.user));
+            setCurrentUser(prev => {
+                if (!session?.user) return null;
+                return {
+                    ...prev,
+                    ...mapUser(session.user)
+                };
+            });
             setLoading(false);
         });
 
