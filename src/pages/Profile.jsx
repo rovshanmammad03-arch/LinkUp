@@ -189,11 +189,11 @@ export default function Profile({ params, onNavigate }) {
 
         const newMyFollowing = isFollowing
             ? myFollowing.filter(id => id !== targetId)
-            : [...myFollowing, targetId];
+            : myFollowing.includes(targetId) ? myFollowing : [...myFollowing, targetId];
 
         const newTargetFollowers = isFollowing
             ? targetFollowers.filter(id => id !== currentUser.id)
-            : [...targetFollowers, currentUser.id];
+            : targetFollowers.includes(currentUser.id) ? targetFollowers : [...targetFollowers, currentUser.id];
 
         // UI-ı dərhal yenilə (optimistic)
         setMyFollowing(newMyFollowing);
@@ -245,7 +245,9 @@ export default function Profile({ params, onNavigate }) {
     };
 
     const openUserList = (type) => {
-        const ids = type === 'followers' ? (targetUser.followers || []) : (targetUser.following || []);
+        const rawIds = type === 'followers' ? (targetUser.followers || []) : (targetUser.following || []);
+        // Duplikat ID-ləri sil
+        const ids = [...new Set(rawIds.filter(id => typeof id === 'string' && id.length > 0))];
         setUserList({
             open: true,
             type: type === 'followers' ? t('profile.followersTitle') : t('profile.followingTitle'),
@@ -1239,14 +1241,14 @@ export default function Profile({ params, onNavigate }) {
                         </div>
                         
                         <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4 custom-scrollbar">
-                            {userList.data.length > 0 ? userList.data.map(uid => {
+                            {userList.data.length > 0 ? userList.data.map((uid, idx) => {
                                 const u = DB.get('users').find(x => x.id === uid);
                                 if (!u) return null;
                                 const isMe = u.id === currentUser?.id;
                                 const isFollowed = myFollowing.includes(u.id);
                                 
                                 return (
-                                    <div key={uid} className="flex items-center justify-between gap-3 p-2 rounded-2xl hover:bg-black/5 dark:hover:bg-white/[0.02] transition-colors group">
+                                    <div key={`${uid}-${idx}`} className="flex items-center justify-between gap-3 p-2 rounded-2xl hover:bg-black/5 dark:hover:bg-white/[0.02] transition-colors group">
                                         <div 
                                             className="flex items-center gap-3 flex-1 cursor-pointer"
                                             onClick={() => {

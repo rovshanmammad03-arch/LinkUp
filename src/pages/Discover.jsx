@@ -78,11 +78,11 @@ export default function Discover({ onNavigate }) {
 
         const newMyFollowing = isFollowing
             ? (currentUser.following || []).filter(id => id !== targetId)
-            : [...(currentUser.following || []), targetId];
+            : (currentUser.following || []).includes(targetId) ? (currentUser.following || []) : [...(currentUser.following || []), targetId];
 
         const newTargetFollowers = isFollowing
             ? (targetUser.followers || []).filter(id => id !== currentUser.id)
-            : [...(targetUser.followers || []), currentUser.id];
+            : (targetUser.followers || []).includes(currentUser.id) ? (targetUser.followers || []) : [...(targetUser.followers || []), currentUser.id];
 
         // Optimistic UI Update
         const newUsers = [...users];
