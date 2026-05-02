@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { DB, getUser, initials, addNotification } from '../services/db';
+import { supabase } from '../services/supabaseClient';
 import { projectsService } from '../services/projectsService';
 import { Icon } from '@iconify/react';
 import ProjectApplicantsModal from '../components/discover/ProjectApplicantsModal';
