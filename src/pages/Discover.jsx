@@ -31,7 +31,7 @@ function translateLevel(level, t) {
 }
 
 export default function Discover({ onNavigate }) {
-    const { currentUser, refreshUser } = useAuth();
+    const { currentUser, refreshUser, setCurrentUser } = useAuth();
     const { t } = useTranslation();
     const [tab, setTab] = useState('people');
     const [users, setUsers] = useState([]);
