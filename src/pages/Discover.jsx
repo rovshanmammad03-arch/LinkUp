@@ -66,36 +66,57 @@ export default function Discover({ onNavigate }) {
     const availableFields = ['all', ...new Set(users.map(u => u.field))];
     const availableLevels = ['all', 'Başlanğıc', 'Orta', 'Qabaqcıl'];
 
-    const handleFollow = (targetId) => {
-        // ... (rest of handleFollow logic remains same)
+    const handleFollow = async (targetId) => {
         if (!currentUser) return;
-        const allUsers = DB.get('users');
-        const meIdx = allUsers.findIndex(u => u.id === currentUser.id);
-        const targetIdx = allUsers.findIndex(u => u.id === targetId);
+        
+        const targetIdx = users.findIndex(u => u.id === targetId);
+        if (targetIdx === -1) return;
 
-        if (meIdx === -1 || targetIdx === -1) return;
+        const targetUser = users[targetIdx];
+        const isFollowing = currentUser.following?.includes(targetId);
 
-        const isFollowing = allUsers[meIdx].following?.includes(targetId);
+        const newMyFollowing = isFollowing
+            ? (currentUser.following || []).filter(id => id !== targetId)
+            : [...(currentUser.following || []), targetId];
 
-        if (isFollowing) {
-            allUsers[meIdx].following = allUsers[meIdx].following.filter(id => id !== targetId);
-            allUsers[targetIdx].followers = allUsers[targetIdx].followers?.filter(id => id !== currentUser.id) || [];
-        } else {
-            allUsers[meIdx].following = [...(allUsers[meIdx].following || []), targetId];
-            allUsers[targetIdx].followers = [...(allUsers[targetIdx].followers || []), currentUser.id];
-            addNotification({
-                toUserId: targetId,
-                fromUserId: currentUser.id,
-                type: 'follow',
-                text: 'sizi izləməyə başladı',
-                route: 'profile',
-                routeParams: { userId: currentUser.id },
-            });
+        const newTargetFollowers = isFollowing
+            ? (targetUser.followers || []).filter(id => id !== currentUser.id)
+            : [...(targetUser.followers || []), currentUser.id];
+
+        // Optimistic UI Update
+        const newUsers = [...users];
+        newUsers[targetIdx] = { ...targetUser, followers: newTargetFollowers };
+        setUsers(newUsers);
+
+        // Update localStorage
+        const localUsers = DB.get('users');
+        const lMeIdx = localUsers.findIndex(u => u.id === currentUser.id);
+        const lTargetIdx = localUsers.findIndex(u => u.id === targetId);
+        if (lMeIdx !== -1) localUsers[lMeIdx].following = newMyFollowing;
+        if (lTargetIdx !== -1) localUsers[lTargetIdx].followers = newTargetFollowers;
+        DB.set('users', localUsers);
+
+        // Update Supabase
+        try {
+            await Promise.all([
+                supabase.from('profiles').update({ following: newMyFollowing }).eq('id', currentUser.id),
+                supabase.from('profiles').update({ followers: newTargetFollowers }).eq('id', targetId),
+            ]);
+
+            if (!isFollowing) {
+                addNotification({
+                    toUserId: targetId,
+                    fromUserId: currentUser.id,
+                    type: 'follow',
+                    text: 'sizi izləməyə başladı',
+                    route: 'profile',
+                    routeParams: { userId: currentUser.id },
+                });
+            }
+            refreshUser();
+        } catch (err) {
+            console.error('Follow update error in Discover:', err);
         }
-
-        DB.set('users', allUsers);
-        setUsers(allUsers.filter(u => u.id !== currentUser.id));
-        refreshUser();
     };
 
     const handleMessage = (targetUserId) => {
@@ -312,73 +333,6 @@ export default function Discover({ onNavigate }) {
                                 placeholder={t('discover.searchPlaceholder')}
                                 className="w-full bg-white dark:bg-[#0a0a0a] border border-black/8 dark:border-white/10 rounded-2xl pl-14 pr-6 py-4.5 text-sm text-neutral-900 dark:text-white placeholder-neutral-400 dark:placeholder-neutral-600 focus:outline-none focus:border-brand-500/50 focus:bg-neutral-50 dark:focus:bg-black transition-all shadow-sm"
                             />
-                        </div>
-                        <div className="flex flex-col sm:flex-row gap-4">
-                            {/* Level Filter Dropdown */}
-                            <div className="relative">
-                                <button
-                                    onClick={() => setIsLevelOpen(!isLevelOpen)}
-                                    className={`h-14 px-4 sm:px-6 flex items-center gap-3 bg-white dark:bg-[#0a0a0a] border border-black/8 dark:border-white/10 rounded-2xl min-w-[140px] sm:min-w-[180px] justify-between transition-all w-full ${isLevelOpen ? 'border-brand-500/50 ring-4 ring-brand-500/10' : 'hover:border-black/15 dark:hover:border-white/20'}`}
-                                >
-                                    <div className="flex items-center gap-2 overflow-hidden">
-                                        <Icon icon="mdi:signal-variant" className="text-neutral-400 shrink-0" />
-                                        <span className="text-sm font-semibold text-neutral-600 dark:text-neutral-300 truncate">
-                                            {levelFilter === 'all' ? t('discover.allLevels') : translateLevel(levelFilter, t)}
-                                        </span>
-                                    </div>
-                                    <Icon icon="mdi:chevron-down" className={`text-neutral-400 transition-transform duration-300 ${isLevelOpen ? 'rotate-180' : ''}`} />
-                                </button>
-                                {isLevelOpen && (
-                                    <>
-                                        <div className="fixed inset-0 z-40" onClick={() => setIsLevelOpen(false)} />
-                                        <div className="absolute top-full right-0 mt-2 min-w-full bg-white dark:bg-[#0a0a0a] border border-black/8 dark:border-white/10 rounded-2xl shadow-2xl py-2 z-50 anim-up overflow-hidden">
-                                            {availableLevels.map(lvl => (
-                                                <button
-                                                    key={lvl}
-                                                    onClick={() => { setLevelFilter(lvl); setIsLevelOpen(false); }}
-                                                    className={`w-full flex items-center justify-between px-5 py-3 text-sm transition-colors ${levelFilter === lvl ? 'bg-brand-500/10 text-brand-500 font-bold' : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-50 dark:hover:bg-white/5'}`}
-                                                >
-                                                    {lvl === 'all' ? t('discover.allLevels') : translateLevel(lvl, t)}
-                                                    {levelFilter === lvl && <Icon icon="mdi:check" className="text-brand-500" />}
-                                                </button>
-                                            ))}
-                                        </div>
-                                    </>
-                                )}
-                            </div>
-
-                            {/* Field Filter Dropdown */}
-                            <div className="relative">
-                                <button
-                                    onClick={() => setIsFieldOpen(!isFieldOpen)}
-                                    className={`h-14 px-4 sm:px-6 flex items-center gap-3 bg-white dark:bg-[#0a0a0a] border border-black/8 dark:border-white/10 rounded-2xl min-w-[140px] sm:min-w-[180px] justify-between transition-all w-full ${isFieldOpen ? 'border-brand-500/50 ring-4 ring-brand-500/10' : 'hover:border-black/15 dark:hover:border-white/20'}`}
-                                >
-                                    <div className="flex items-center gap-2 overflow-hidden">
-                                        <Icon icon="mdi:briefcase-outline" className="text-neutral-400 shrink-0" />
-                                        <span className="text-sm font-semibold text-neutral-600 dark:text-neutral-300 truncate">
-                                            {fieldFilter === 'all' ? t('discover.allFields') : translateField(fieldFilter, t)}
-                                        </span>
-                                    </div>
-                                    <Icon icon="mdi:chevron-down" className={`text-neutral-400 transition-transform duration-300 ${isFieldOpen ? 'rotate-180' : ''}`} />
-                                </button>
-                                {isFieldOpen && (
-                                    <>
-                                        <div className="fixed inset-0 z-40" onClick={() => setIsFieldOpen(false)} />
-                                        <div className="absolute top-full right-0 mt-2 min-w-full bg-white dark:bg-[#0a0a0a] border border-black/8 dark:border-white/10 rounded-2xl shadow-2xl py-2 z-50 anim-up overflow-hidden">
-                                            {availableFields.map(fld => (
-                                                <button
-                                                    key={fld}
-                                                    onClick={() => { setFieldFilter(fld); setIsFieldOpen(false); }}
-                                                    className={`w-full flex items-center justify-between px-5 py-3 text-sm transition-colors ${fieldFilter === fld ? 'bg-brand-500/10 text-brand-500 font-bold' : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-50 dark:hover:bg-white/5'}`}
-                                                >
-                                                    {fld === 'all' ? t('discover.allFields') : translateField(fld, t)}
-                                                    {fieldFilter === fld && <Icon icon="mdi:check" className="text-brand-500" />}
-                                                </button>
-                                            ))}
-                                        </div>
-                                    </>
-                                )}
-                            </div>
                         </div>
                     </div>
                 )}
