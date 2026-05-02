@@ -101,10 +101,17 @@ export default function Discover({ onNavigate }) {
 
         // Update Supabase
         try {
-            const { error: updateErr } = await supabase.from('profiles').update({ following: newMyFollowing }).eq('id', currentUser.id);
+            const { data, error: updateErr } = await supabase
+                .from('profiles')
+                .update({ following: newMyFollowing })
+                .eq('id', currentUser.id)
+                .select();
+                
             if (updateErr) {
                 console.error("Supabase update error:", updateErr);
                 alert("Yeniləmə xətası: " + updateErr.message);
+            } else if (!data || data.length === 0) {
+                alert("Profil məlumatınız məlumat bazasında tapılmadı. Zəhmət olmasa hesabdan çıxıb yenidən daxil olun!");
             }
             
             // This might fail due to RLS, but we don't want it to block the UI
