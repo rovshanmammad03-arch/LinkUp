@@ -115,8 +115,10 @@ export default function PostCard({ post, index, onDelete, onUpdate, onNavigate }
         }
     };
 
-    const handleCommentAdded = () => {
-        // Comment count will be updated via postsService
+    const handleCommentAdded = (updatedPost) => {
+        if (updatedPost && updatedPost.comments) {
+            setCommentCount(updatedPost.comments.length);
+        }
     };
 
     const handleCopy = async (code) => {
@@ -402,7 +404,7 @@ export default function PostCard({ post, index, onDelete, onUpdate, onNavigate }
 
             {showComments && (
                 <CommentsModal
-                    postId={post.id}
+                    postData={post}
                     onClose={() => setShowComments(false)}
                     onCommentAdded={handleCommentAdded}
                 />

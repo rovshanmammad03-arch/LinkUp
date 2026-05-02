@@ -6,10 +6,10 @@ import { postsService } from '../../services/postsService';
 import { useScrollLock } from '../../hooks/useScrollLock';
 import { useTranslation } from 'react-i18next';
 
-export default function CommentsModal({ postId, onClose, onCommentAdded }) {
+export default function CommentsModal({ postData, onClose, onCommentAdded }) {
     const { currentUser } = useAuth();
     const { t } = useTranslation();
-    const [post, setPost] = useState(null);
+    const [post, setPost] = useState(postData || null);
     const [text, setText] = useState('');
     const [replyingTo, setReplyingTo] = useState(null);
     const [expandedReplies, setExpandedReplies] = useState({});
@@ -17,13 +17,9 @@ export default function CommentsModal({ postId, onClose, onCommentAdded }) {
 
     useScrollLock(true);
 
-    const loadPost = () => {
-        const posts = DB.get('posts');
-        const p = posts.find(x => x.id === postId);
-        setPost(p);
-    };
-
-    useEffect(() => { loadPost(); }, [postId]);
+    useEffect(() => {
+        if (postData) setPost(postData);
+    }, [postData]);
 
     useEffect(() => {
         if (listRef.current) listRef.current.scrollTop = listRef.current.scrollHeight;
@@ -42,15 +38,16 @@ export default function CommentsModal({ postId, onClose, onCommentAdded }) {
             parentId: replyingTo?.commentId || null,
         };
 
-        const updated = await postsService.addComment(postId, comment);
-        if (updated) setPost(updated);
+        const updated = await postsService.addComment(post.id, comment);
+        if (updated) {
+            setPost(updated);
+            if (onCommentAdded) onCommentAdded(updated);
+        }
         setText('');
         setReplyingTo(null);
-        if (onCommentAdded) onCommentAdded();
 
-        const p = DB.get('posts').find(x => x.id === postId) || { authorId: null };
         addNotification({
-            toUserId: replyingTo ? getUser(replyingTo.commentId)?.id || p?.authorId : p?.authorId,
+            toUserId: replyingTo ? getUser(replyingTo.commentId)?.id || post?.authorId : post?.authorId,
             fromUserId: currentUser.id,
             type: replyingTo ? 'reply' : 'comment',
             text: replyingTo ? 'şərhinə cavab verdi' : 'paylaşımına şərh yazdı',
@@ -60,9 +57,11 @@ export default function CommentsModal({ postId, onClose, onCommentAdded }) {
     };
 
     const deleteComment = async (commentId) => {
-        const updated = await postsService.deleteComment(postId, commentId);
-        if (updated) setPost(updated);
-        if (onCommentAdded) onCommentAdded();
+        const updated = await postsService.deleteComment(post.id, commentId);
+        if (updated) {
+            setPost(updated);
+            if (onCommentAdded) onCommentAdded(updated);
+        }
     };
 
     const toggleReplies = (commentId) => {

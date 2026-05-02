@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { DB, initials, uid } from '../../services/db';
+import { initials, uid } from '../../services/db';
 import { Icon } from '@iconify/react';
 import { useScrollLock } from '../../hooks/useScrollLock';
 import { useTranslation } from 'react-i18next';
+import { supabase } from '../../services/supabaseClient';
 
 const SOCIAL_PLATFORMS = [
     { name: 'WhatsApp', icon: 'mdi:whatsapp', color: 'bg-[#25D366]', url: (url) => `https://wa.me/?text=${encodeURIComponent(url)}` },
@@ -27,22 +28,41 @@ export default function SharePostModal({ post, onClose }) {
     const postUrl = `https://lumify.one/post/${post.id}`;
 
     useEffect(() => {
-        const followingIds = currentUser?.following || [];
-        setUsers(DB.get('users').filter(u => followingIds.includes(u.id)));
+        const fetchFriends = async () => {
+            const followingIds = currentUser?.following || [];
+            if (followingIds.length === 0) {
+                setUsers([]);
+                return;
+            }
+            try {
+                const { data } = await supabase
+                    .from('profiles')
+                    .select('*')
+                    .in('id', followingIds);
+                if (data) setUsers(data);
+            } catch (err) {
+                console.error('Error fetching friends:', err);
+            }
+        };
+        fetchFriends();
     }, [currentUser]);
 
-    const handleSend = (user) => {
-        const messages = DB.get('messages');
-        DB.set('messages', [...messages, {
-            id: 'msg_' + uid(),
-            from: currentUser.id,
-            to: user.id,
-            text: t('share.sharedPost'),
-            postId: post.id,
-            ts: Date.now()
-        }]);
-        setSentStatus(prev => ({ ...prev, [user.id]: true }));
-        setTimeout(() => setSentStatus(prev => ({ ...prev, [user.id]: false })), 2000);
+    const handleSend = async (user) => {
+        try {
+            await supabase.from('messages').insert([{
+                id: 'msg_' + uid(),
+                from_user: currentUser.id,
+                to_user: user.id,
+                text: t('share.sharedPost'),
+                post_id: post.id,
+                ts: Date.now()
+            }]);
+            
+            setSentStatus(prev => ({ ...prev, [user.id]: true }));
+            setTimeout(() => setSentStatus(prev => ({ ...prev, [user.id]: false })), 2000);
+        } catch (err) {
+            console.error('Error sharing post:', err);
+        }
     };
 
     const copyToClipboard = () => {
