@@ -112,6 +112,8 @@
     "signUp": "Зарегистрироваться",
     "hasAccount": "Уже есть аккаунт?",
     "signIn": "Войти",
+    "googleLogin": "Войти через Google",
+    "or": "или",
     "backHome": "Вернуться на главную",
     "emailExists": "Этот email уже зарегистрирован!",
     "fields": {

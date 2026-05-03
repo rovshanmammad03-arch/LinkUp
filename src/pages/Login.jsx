@@ -4,7 +4,7 @@ import { Icon } from '@iconify/react';
 import { useTranslation } from 'react-i18next';
 
 export default function Login({ onNavigate }) {
-    const { login } = useAuth();
+    const { login, signInWithGoogle } = useAuth();
     const { t } = useTranslation();
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
@@ -104,6 +104,28 @@ export default function Login({ onNavigate }) {
                         ) : (
                             <>{t('auth.loginBtn')} <Icon icon="mdi:arrow-right" /></>
                         )}
+                    </button>
+
+                    <div className="relative my-8">
+                        <div className="absolute inset-0 flex items-center">
+                            <div className="w-full border-t border-white/10"></div>
+                        </div>
+                        <div className="relative flex justify-center text-xs uppercase">
+                            <span className="bg-[#0A0A0A] px-4 text-neutral-500">{t('auth.or')}</span>
+                        </div>
+                    </div>
+
+                    <button
+                        type="button"
+                        onClick={async () => {
+                            setError('');
+                            const res = await signInWithGoogle();
+                            if (!res.success) setError(res.message);
+                        }}
+                        className="w-full py-3 px-4 rounded-xl bg-white/5 border border-white/10 text-white hover:bg-white/10 transition-all flex items-center justify-center gap-3 font-medium"
+                    >
+                        <Icon icon="logos:google-icon" className="text-xl" />
+                        {t('auth.googleLogin')}
                     </button>
                 </form>
 

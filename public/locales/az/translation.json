@@ -112,6 +112,8 @@
     "signUp": "Qeydiyyatdan keç",
     "hasAccount": "Artıq hesabın var?",
     "signIn": "Daxil ol",
+    "googleLogin": "Google ilə daxil ol",
+    "or": "və ya",
     "backHome": "Ana səhifəyə qayıt",
     "emailExists": "Bu e-poçt artıq qeydiyyatdadır!",
     "fields": {

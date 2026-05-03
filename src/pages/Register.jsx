@@ -6,7 +6,7 @@ import { isValidEmail } from '../services/verification';
 
 export default function Register({ onNavigate, onRegisterDone }) {
     const { t } = useTranslation();
-    const { register, currentUser, verifyOtp } = useAuth();
+    const { register, currentUser, verifyOtp, signInWithGoogle } = useAuth();
     
     const [name, setName] = useState('');
     const [surname, setSurname] = useState('');
@@ -299,6 +299,28 @@ export default function Register({ onNavigate, onRegisterDone }) {
                         ) : (
                             <>{t('auth.registerBtn')} <Icon icon="mdi:chevron-right" /></>
                         )}
+                    </button>
+
+                    <div className="relative my-8">
+                        <div className="absolute inset-0 flex items-center">
+                            <div className="w-full border-t border-white/10"></div>
+                        </div>
+                        <div className="relative flex justify-center text-xs uppercase">
+                            <span className="bg-[#0A0A0A] px-4 text-neutral-500">{t('auth.or')}</span>
+                        </div>
+                    </div>
+
+                    <button
+                        type="button"
+                        onClick={async () => {
+                            setError('');
+                            const res = await signInWithGoogle();
+                            if (!res.success) setError(res.message);
+                        }}
+                        className="w-full py-3 px-4 rounded-xl bg-white/5 border border-white/10 text-white hover:bg-white/10 transition-all flex items-center justify-center gap-3 font-medium"
+                    >
+                        <Icon icon="logos:google-icon" className="text-xl" />
+                        {t('auth.googleLogin')}
                     </button>
                 </form>
 

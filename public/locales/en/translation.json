@@ -112,6 +112,8 @@
     "signUp": "Sign up",
     "hasAccount": "Already have an account?",
     "signIn": "Sign in",
+    "googleLogin": "Sign in with Google",
+    "or": "or",
     "backHome": "Back to home",
     "emailExists": "This email is already registered!",
     "fields": {

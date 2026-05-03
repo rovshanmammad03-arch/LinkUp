@@ -18,20 +18,51 @@ export function AuthProvider({ children }) {
     useEffect(() => {
         // Get initial session
         supabase.auth.getSession().then(({ data: { session } }) => {
-            setCurrentUser(mapUser(session?.user));
-            setLoading(false);
+            if (session?.user) {
+                refreshUser();
+            } else {
+                setLoading(false);
+            }
         });
 
         // Listen for auth changes
-        const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-            setCurrentUser(prev => {
-                if (!session?.user) return null;
-                return {
-                    ...prev,
-                    ...mapUser(session.user)
-                };
-            });
-            setLoading(false);
+        const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
+            if (session?.user) {
+                // If it's a signed_in event or similar, ensure profile exists
+                if (event === 'SIGNED_IN' || event === 'USER_UPDATED') {
+                    const { data: profile } = await supabase
+                        .from('profiles')
+                        .select('id')
+                        .eq('id', session.user.id)
+                        .single();
+
+                    if (!profile) {
+                        const mappedUser = mapUser(session.user);
+                        const newUserProfile = {
+                            id: mappedUser.id,
+                            email: mappedUser.email,
+                            name: mappedUser.name || mappedUser.full_name || 'İstifadəçi',
+                            university: '',
+                            field: '',
+                            level: 'Başlanğıc',
+                            bio: '',
+                            grad: 'from-brand-500 to-purple-500',
+                            skills: [],
+                            links: [],
+                            views: 0,
+                            followers: [],
+                            following: [],
+                            verified: false,
+                            createdAt: Date.now()
+                        };
+                        await supabase.from('profiles').insert([newUserProfile]);
+                    }
+                }
+                await refreshUser();
+            } else {
+                setCurrentUser(null);
+                setLoading(false);
+            }
         });
 
         return () => subscription.unsubscribe();
@@ -47,6 +78,20 @@ export function AuthProvider({ children }) {
             return { success: false, message: error.message };
         }
         return { success: true, user: mapUser(data.user) };
+    };
+
+    const signInWithGoogle = async () => {
+        const { data, error } = await supabase.auth.signInWithOAuth({
+            provider: 'google',
+            options: {
+                redirectTo: window.location.origin
+            }
+        });
+
+        if (error) {
+            return { success: false, message: error.message };
+        }
+        return { success: true, data };
     };
 
     const register = async (email, password, additionalData) => {
@@ -163,7 +208,7 @@ export function AuthProvider({ children }) {
     };
 
     return (
-        <AuthContext.Provider value={{ currentUser, setCurrentUser, login, register, verifyOtp, logout, refreshUser, loading }}>
+        <AuthContext.Provider value={{ currentUser, setCurrentUser, login, signInWithGoogle, register, verifyOtp, logout, refreshUser, loading }}>
             {!loading && children}
         </AuthContext.Provider>
     );

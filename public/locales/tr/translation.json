@@ -112,6 +112,8 @@
     "signUp": "Kayıt ol",
     "hasAccount": "Zaten hesabın var mı?",
     "signIn": "Giriş yap",
+    "googleLogin": "Google ile giriş yap",
+    "or": "veya",
     "backHome": "Ana sayfaya dön",
     "emailExists": "Bu e-posta zaten kayıtlı!",
     "fields": {
