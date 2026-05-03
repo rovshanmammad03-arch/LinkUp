@@ -59,7 +59,24 @@ export default function Discover({ onNavigate }) {
     };
 
     useEffect(() => {
-        setUsers(DB.get('users').filter(u => u.id !== currentUser?.id));
+        const fetchUsers = async () => {
+            const { data, error } = await supabase
+                .from('profiles')
+                .select('*')
+                .neq('id', currentUser?.id);
+            
+            if (!error && data) {
+                setUsers(data);
+                // Lokal bazanı da yeniləyək ki, digər yerlərdə də düzəlsin
+                const localUsers = JSON.parse(localStorage.getItem('lu_users')) || [];
+                localStorage.setItem('lu_users', JSON.stringify(data));
+            } else {
+                // Əgər Supabase-dən gəlməsə, ehtiyat variant kimi köhnə üsulla davam et
+                setUsers(DB.get('users').filter(u => u.id !== currentUser?.id));
+            }
+        };
+
+        fetchUsers();
         projectsService.getAll().then(setProjects);
     }, [currentUser?.id]);
 
