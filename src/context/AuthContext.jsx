@@ -103,6 +103,21 @@ export function AuthProvider({ children }) {
         return { success: true, user: mappedUser };
     };
 
+    const verifyOtp = async (email, token) => {
+        const { data, error } = await supabase.auth.verifyOtp({
+            email,
+            token,
+            type: 'signup'
+        });
+
+        if (error) {
+            return { success: false, message: error.message };
+        }
+        
+        await refreshUser();
+        return { success: true, user: mapUser(data.user) };
+    };
+
     const logout = async () => {
         setCurrentUser(null);
         sessionStorage.removeItem('currentRoute');
@@ -148,7 +163,7 @@ export function AuthProvider({ children }) {
     };
 
     return (
-        <AuthContext.Provider value={{ currentUser, setCurrentUser, login, register, logout, refreshUser, loading }}>
+        <AuthContext.Provider value={{ currentUser, setCurrentUser, login, register, verifyOtp, logout, refreshUser, loading }}>
             {!loading && children}
         </AuthContext.Provider>
     );

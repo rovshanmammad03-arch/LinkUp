@@ -6,7 +6,7 @@ import { isValidEmail } from '../services/verification';
 
 export default function Register({ onNavigate, onRegisterDone }) {
     const { t } = useTranslation();
-    const { register, currentUser } = useAuth();
+    const { register, currentUser, verifyOtp } = useAuth();
     
     const [name, setName] = useState('');
     const [surname, setSurname] = useState('');
@@ -17,9 +17,26 @@ export default function Register({ onNavigate, onRegisterDone }) {
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
+    const [otp, setOtp] = useState('');
 
     // Əgər istifadəçi artıq daxil olubsa amma emaili təsdiqlənməyibsə, birbaşa "Email yoxla" ekranını göstər
     const [isSubmitted, setIsSubmitted] = useState(currentUser && !currentUser.email_confirmed_at);
+
+    const handleVerifyOtp = async (e) => {
+        e.preventDefault();
+        setError('');
+        setLoading(true);
+
+        const result = await verifyOtp(email || currentUser?.email, otp);
+
+        if (result.success) {
+            if (onRegisterDone) onRegisterDone();
+            onNavigate('dashboard');
+        } else {
+            setError(result.message);
+        }
+        setLoading(false);
+    };
 
     // Şifrə gücü hesabla
     const getPasswordStrength = (pwd) => {
@@ -79,26 +96,43 @@ export default function Register({ onNavigate, onRegisterDone }) {
                     <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-brand-500 to-purple-500"></div>
                     
                     <div className="w-20 h-20 rounded-2xl bg-brand-500/10 flex items-center justify-center mx-auto mb-8 ring-1 ring-brand-500/20">
-                        <Icon icon="mdi:email-check-outline" className="text-brand-400 text-4xl animate-bounce" />
+                        <Icon icon="mdi:shield-check-outline" className="text-brand-400 text-4xl animate-pulse" />
                     </div>
                     
-                    <h2 className="text-2xl font-bold text-white mb-4">E-poçtunuzu yoxlayın</h2>
+                    <h2 className="text-2xl font-bold text-white mb-4">Kodu daxil edin</h2>
                     <p className="text-neutral-400 text-sm mb-8 leading-relaxed">
-                        Biz <strong>{email || currentUser?.email}</strong> ünvanına təsdiqləmə linki göndərdik. Hesabınızı aktivləşdirmək üçün həmin linkə keçid edin.
+                        Biz <strong>{email || currentUser?.email}</strong> ünvanına 6 rəqəmli təsdiqləmə kodu göndərdik.
                     </p>
 
-                    <div className="space-y-4">
-                        <button 
-                            onClick={() => onNavigate('login')}
-                            className="btn-primary w-full py-3 flex items-center justify-center gap-2"
-                        >
-                            <Icon icon="mdi:login" /> Giriş səhifəsinə qayıt
-                        </button>
+                    <form onSubmit={handleVerifyOtp} className="space-y-4">
+                        {error && (
+                            <div className="bg-red-500/10 border border-red-500/20 text-red-400 text-xs p-3 rounded-lg flex items-center justify-center gap-2">
+                                <Icon icon="mdi:alert-circle-outline" /> {error}
+                            </div>
+                        )}
                         
-                        <p className="text-xs text-neutral-500">
-                            Məktub gəlməyib? Spam qovluğunu yoxlayın və ya bir neçə dəqiqə gözləyin.
-                        </p>
-                    </div>
+                        <input 
+                            type="text"
+                            placeholder="000000"
+                            maxLength={6}
+                            value={otp}
+                            onChange={(e) => setOtp(e.target.value)}
+                            className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-4 text-center text-2xl tracking-[1em] text-white focus:outline-none focus:border-brand-500 transition-all font-mono"
+                            required
+                        />
+
+                        <button 
+                            type="submit"
+                            disabled={loading}
+                            className="btn-primary w-full py-3 flex items-center justify-center gap-2 shadow-xl shadow-brand-500/30"
+                        >
+                            {loading ? <Icon icon="mdi:loading" className="animate-spin" /> : <><Icon icon="mdi:check-circle-outline" /> Təsdiqlə</>}
+                        </button>
+                    </form>
+
+                    <p className="mt-8 text-xs text-neutral-500 leading-relaxed">
+                        Məktub gəlməyib? Spam qovluğunu yoxlayın və ya bir neçə dəqiqə gözləyin.
+                    </p>
                 </div>
 
                 <button 
