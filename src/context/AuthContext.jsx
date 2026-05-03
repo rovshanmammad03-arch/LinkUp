@@ -26,39 +26,41 @@ export function AuthProvider({ children }) {
         });
 
         // Listen for auth changes
-        const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
+        const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
             if (session?.user) {
-                // If it's a signed_in event or similar, ensure profile exists
-                if (event === 'SIGNED_IN' || event === 'USER_UPDATED') {
-                    const { data: profile } = await supabase
-                        .from('profiles')
-                        .select('id')
-                        .eq('id', session.user.id)
-                        .single();
+                // Profile yoxlamasını lock-dan kənarda asinxron icra et
+                setTimeout(async () => {
+                    if (event === 'SIGNED_IN' || event === 'USER_UPDATED') {
+                        const { data: profile } = await supabase
+                            .from('profiles')
+                            .select('id')
+                            .eq('id', session.user.id)
+                            .single();
 
-                    if (!profile) {
-                        const mappedUser = mapUser(session.user);
-                        const newUserProfile = {
-                            id: mappedUser.id,
-                            email: mappedUser.email,
-                            name: mappedUser.name || mappedUser.full_name || 'İstifadəçi',
-                            university: '',
-                            field: '',
-                            level: 'Başlanğıc',
-                            bio: '',
-                            grad: 'from-brand-500 to-purple-500',
-                            skills: [],
-                            links: [],
-                            views: 0,
-                            followers: [],
-                            following: [],
-                            verified: false,
-                            createdAt: Date.now()
-                        };
-                        await supabase.from('profiles').insert([newUserProfile]);
+                        if (!profile) {
+                            const mappedUser = mapUser(session.user);
+                            const newUserProfile = {
+                                id: mappedUser.id,
+                                email: mappedUser.email,
+                                name: mappedUser.name || mappedUser.full_name || 'İstifadəçi',
+                                university: '',
+                                field: '',
+                                level: 'Başlanğıc',
+                                bio: '',
+                                grad: 'from-brand-500 to-purple-500',
+                                skills: [],
+                                links: [],
+                                views: 0,
+                                followers: [],
+                                following: [],
+                                verified: false,
+                                createdAt: Date.now()
+                            };
+                            await supabase.from('profiles').insert([newUserProfile]);
+                        }
                     }
-                }
-                await refreshUser();
+                    await refreshUser();
+                }, 0);
             } else {
                 setCurrentUser(null);
                 setLoading(false);
@@ -210,7 +212,7 @@ export function AuthProvider({ children }) {
 
     return (
         <AuthContext.Provider value={{ currentUser, setCurrentUser, login, signInWithGoogle, register, verifyOtp, logout, refreshUser, loading }}>
-            {!loading && children}
+            {children}
         </AuthContext.Provider>
     );
 }
