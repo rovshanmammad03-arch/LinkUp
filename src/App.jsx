@@ -171,10 +171,12 @@ function AppContent() {
         const isAuthRoute = ['login', 'register', 'forgot-password', 'landing'].includes(currentRoute);
 
         if (currentUser && !currentUser.email_confirmed_at && !isAuthRoute) {
-            if (currentRoute !== 'register') {
-                handleNavigate('register');
-                return null;
-            }
+            return (
+                <Register
+                    onNavigate={handleNavigate}
+                    onRegisterDone={() => setShowOnboarding(true)}
+                />
+            );
         }
 
         switch (currentRoute) {

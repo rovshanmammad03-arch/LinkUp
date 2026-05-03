@@ -86,7 +86,6 @@ export default function Register({ onNavigate, onRegisterDone }) {
 
         setLoading(false);
         setIsSubmitted(true);
-        if (onRegisterDone) onRegisterDone();
     };
 
     if (isSubmitted) {
