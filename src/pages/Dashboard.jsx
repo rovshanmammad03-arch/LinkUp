@@ -29,18 +29,13 @@ function PostSkeleton() {
 }
 
 export default function Dashboard({ onNavigate }) {
-    const { currentUser, refreshUser } = useAuth();
+    const { currentUser } = useAuth();
     const { t } = useTranslation();
     const [posts, setPosts] = useState([]);
     const [loading, setLoading] = useState(true);
     const [feedType, setFeedType] = useState('all');
 
-    // Refresh user data on mount
-    useEffect(() => {
-        refreshUser();
-    }, []);
-
-    // Load posts when feedType or currentUser changes
+    // Load posts when feedType or following list changes
     useEffect(() => {
         const loadPosts = async () => {
             setLoading(true);
@@ -55,7 +50,8 @@ export default function Dashboard({ onNavigate }) {
             setLoading(false);
         };
         loadPosts();
-    }, [feedType, currentUser]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [feedType, currentUser?.id, JSON.stringify(currentUser?.following)]);
 
     const profileCompletion = (u) => {
         if (!u) return 0;
