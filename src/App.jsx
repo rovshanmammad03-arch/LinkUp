@@ -16,6 +16,7 @@ import OnboardingModal from './components/onboarding/OnboardingModal';
 import NewProject from './pages/NewProject';
 import ForgotPassword from './pages/ForgotPassword';
 import Settings from './pages/Settings';
+import LoadingSpinner from './components/common/LoadingSpinner';
 
 // Əsas naviqasiya səhifələri — bunlarda geri düyməsi görünmür
 const MAIN_ROUTES = ['dashboard', 'discover', 'messages', 'notifications', 'landing', 'login', 'register', 'forgot-password'];
@@ -166,7 +167,7 @@ function AppContent() {
     const isOwnProfile = currentRoute === 'profile' && (!routeParams?.userId || routeParams?.userId === currentUser?.id);
     const canGoBack = SECONDARY_ROUTES.includes(currentRoute) && historyStack.length > 0 && !isOwnProfile;
 
-    if (loading) return null;
+    if (loading) return <LoadingSpinner />;
 
     // Route logic
     const renderPage = () => {

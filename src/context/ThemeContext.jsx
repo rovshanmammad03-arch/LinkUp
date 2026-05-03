@@ -4,7 +4,7 @@ import { useAuth } from './AuthContext';
 const ThemeContext = createContext();
 
 export function ThemeProvider({ children }) {
-    const { currentUser } = useAuth();
+    const { currentUser, loading } = useAuth();
     
     const [themePreference, setThemePreference] = useState(() => {
         const saved = localStorage.getItem('theme');
@@ -12,7 +12,8 @@ export function ThemeProvider({ children }) {
         return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     });
 
-    const activeTheme = currentUser ? themePreference : 'dark';
+    // loading zamanı themePreference-i qoru (dark məcburi tətbiq etmə)
+    const activeTheme = loading ? themePreference : (currentUser ? themePreference : 'dark');
 
     useEffect(() => {
         const root = document.documentElement;
