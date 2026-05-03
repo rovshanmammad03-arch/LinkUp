@@ -477,7 +477,7 @@ export default function Navbar({ onNavigate, currentRoute, canGoBack, onBack }) 
                 ></textarea>
                 <p className="mt-2 ml-1 text-[11px] text-neutral-400 dark:text-neutral-500 flex items-start gap-1">
                   <Icon icon="mdi:information-outline" className="text-[13px] shrink-0 mt-0.5" />
-                  Sistemə birbaşa fayl və ya şəkil əlavə etmək mümkün deyil. Bunun üçün <a href="mailto:linkup.az.info@gmail.com" className="text-brand-500 hover:underline">linkup.az.info@gmail.com</a> ünvanına birbaşa məktub yaza bilərsiniz.
+                  Sistemə birbaşa fayl və ya şəkil əlavə etmək mümkün deyil. Bunun üçün <a href="mailto:lumify.info.az@gmail.com" className="text-brand-500 hover:underline">lumify.info.az@gmail.com</a> ünvanına birbaşa məktub yaza bilərsiniz.
                 </p>
               </div>
             </div>
