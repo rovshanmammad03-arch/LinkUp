@@ -54,6 +54,10 @@ function AppContent() {
                     data.forEach(profile => {
                         localUsersMap.set(profile.id, { ...localUsersMap.get(profile.id), ...profile });
                     });
+                    // currentUser-i də əlavə et (Supabase auth istifadəçisi)
+                    if (!localUsersMap.has(currentUser.id)) {
+                        localUsersMap.set(currentUser.id, currentUser);
+                    }
                     localStorage.setItem('lu_users', JSON.stringify(Array.from(localUsersMap.values())));
                 }
             } catch (err) {
