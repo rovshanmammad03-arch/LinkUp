@@ -18,6 +18,8 @@ export default function Register({ onNavigate, onRegisterDone }) {
     const [loading, setLoading] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
 
+    const [isSubmitted, setIsSubmitted] = useState(false);
+
     // Şifrə gücü hesabla
     const getPasswordStrength = (pwd) => {
         if (!pwd) return null;
@@ -65,9 +67,48 @@ export default function Register({ onNavigate, onRegisterDone }) {
         }
 
         setLoading(false);
+        setIsSubmitted(true);
         if (onRegisterDone) onRegisterDone();
-        onNavigate('dashboard');
     };
+
+    if (isSubmitted) {
+        return (
+            <div className="max-w-md mx-auto px-4 sm:px-6 py-8 sm:py-12 anim-up text-center">
+                <div className="glass-card rounded-3xl p-8 sm:p-10 border border-white/10 shadow-2xl relative overflow-hidden">
+                    <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-brand-500 to-purple-500"></div>
+                    
+                    <div className="w-20 h-20 rounded-2xl bg-brand-500/10 flex items-center justify-center mx-auto mb-8 ring-1 ring-brand-500/20">
+                        <Icon icon="mdi:email-check-outline" className="text-brand-400 text-4xl animate-bounce" />
+                    </div>
+                    
+                    <h2 className="text-2xl font-bold text-white mb-4">E-poçtunuzu yoxlayın</h2>
+                    <p className="text-neutral-400 text-sm mb-8 leading-relaxed">
+                        Biz <strong>{email}</strong> ünvanına təsdiqləmə linki göndərdik. Hesabınızı aktivləşdirmək üçün həmin linkə keçid edin.
+                    </p>
+
+                    <div className="space-y-4">
+                        <button 
+                            onClick={() => onNavigate('login')}
+                            className="btn-primary w-full py-3 flex items-center justify-center gap-2"
+                        >
+                            <Icon icon="mdi:login" /> Giriş səhifəsinə qayıt
+                        </button>
+                        
+                        <p className="text-xs text-neutral-500">
+                            Məktub gəlməyib? Spam qovluğunu yoxlayın və ya bir neçə dəqiqə gözləyin.
+                        </p>
+                    </div>
+                </div>
+
+                <button 
+                    onClick={() => setIsSubmitted(false)} 
+                    className="mt-8 text-neutral-500 hover:text-neutral-300 transition-colors text-sm flex items-center justify-center gap-2 mx-auto"
+                >
+                    <Icon icon="mdi:arrow-left" /> Məlumatları düzəlt
+                </button>
+            </div>
+        );
+    }
 
     return (
         <div className="max-w-md mx-auto px-4 sm:px-6 py-8 sm:py-12 anim-up">
