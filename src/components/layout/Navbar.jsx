@@ -495,22 +495,18 @@ export default function Navbar({ onNavigate, currentRoute, canGoBack, onBack }) 
                 onClick={async () => {
                   setSupportSubmitting(true);
                   try {
-                    const response = await fetch('https://api.web3forms.com/submit', {
-                      method: 'POST',
-                      headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json'
-                      },
-                      body: JSON.stringify({
-                        access_key: 'a0fc5d9d-6163-4a6a-9a39-847b0134db94',
-                        subject: supportSubject || 'Lumify Dəstək / Şikayət',
-                        from_name: currentUser?.name || 'Lumify İstifadəçisi',
-                        email: currentUser?.email,
-                        message: `İstifadəçi: ${currentUser?.name}\nE-poçt: ${currentUser?.email}\n\nMövzu: ${supportSubject || 'Bildirilməyib'}\n\nMesaj:\n${supportMessage}`
-                      })
-                    });
-                    const result = await response.json();
-                    if (result.success) {
+                    const { error } = await supabase
+                        .from('support_tickets')
+                        .insert([
+                            {
+                                subject: supportSubject || 'Lumify Dəstək Müraciəti',
+                                name: currentUser?.name || 'İstifadəçi',
+                                email: currentUser?.email,
+                                message: supportMessage
+                            }
+                        ]);
+
+                    if (!error) {
                         setSupportSuccess(true);
                         setTimeout(() => {
                            setSupportModalOpen(false);
@@ -519,11 +515,12 @@ export default function Navbar({ onNavigate, currentRoute, canGoBack, onBack }) 
                            setSupportMessage('');
                         }, 2500);
                     } else {
+                        console.error(error);
                         alert("Xəta baş verdi. Zəhmət olmasa biraz sonra yenidən cəhd edin.");
                     }
                   } catch (e) {
                       console.error(e);
-                      alert("İnternet bağlantınızı yoxlayın.");
+                      alert("Bağlantı xətası.");
                   } finally {
                       setSupportSubmitting(false);
                   }
