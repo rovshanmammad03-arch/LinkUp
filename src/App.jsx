@@ -162,8 +162,21 @@ function AppContent() {
 
     // Route logic
     const renderPage = () => {
+        // İstifadəçi yoxdursa və açıq səhifələrdə deyilsə, Landing-ə göndər
         if (!currentUser && currentRoute !== 'login' && currentRoute !== 'register' && currentRoute !== 'forgot-password') {
             return <Landing onNavigate={handleNavigate} />;
+        }
+
+        // Email təsdiqlənməyibsə və Dashboard və ya digər bağlı səhifələrə girmək istəyirsə
+        const isEmailConfirmed = currentUser?.email_confirmed_at || currentUser?.last_sign_in_at; 
+        const isAuthRoute = ['login', 'register', 'forgot-password', 'landing'].includes(currentRoute);
+
+        if (currentUser && !currentUser.email_confirmed_at && !isAuthRoute) {
+            // Əgər email təsdiqlənməyibsə və bağlı səhifəyə girmək istəyirsə, onu Register-dəki "Email yoxla" ekranına və ya bənzər yerə göndərməliyik.
+            // Amma ən yaxşısı Register-də qaldığı yerdə isSubmitted ekranını görməsidir.
+            if (currentRoute !== 'register') {
+                return <Register onNavigate={handleNavigate} />;
+            }
         }
 
         switch (currentRoute) {

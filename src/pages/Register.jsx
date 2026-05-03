@@ -6,7 +6,7 @@ import { isValidEmail } from '../services/verification';
 
 export default function Register({ onNavigate, onRegisterDone }) {
     const { t } = useTranslation();
-    const { register } = useAuth();
+    const { register, currentUser } = useAuth();
     
     const [name, setName] = useState('');
     const [surname, setSurname] = useState('');
@@ -18,7 +18,8 @@ export default function Register({ onNavigate, onRegisterDone }) {
     const [loading, setLoading] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
 
-    const [isSubmitted, setIsSubmitted] = useState(false);
+    // Əgər istifadəçi artıq daxil olubsa amma emaili təsdiqlənməyibsə, birbaşa "Email yoxla" ekranını göstər
+    const [isSubmitted, setIsSubmitted] = useState(currentUser && !currentUser.email_confirmed_at);
 
     // Şifrə gücü hesabla
     const getPasswordStrength = (pwd) => {
@@ -83,7 +84,7 @@ export default function Register({ onNavigate, onRegisterDone }) {
                     
                     <h2 className="text-2xl font-bold text-white mb-4">E-poçtunuzu yoxlayın</h2>
                     <p className="text-neutral-400 text-sm mb-8 leading-relaxed">
-                        Biz <strong>{email}</strong> ünvanına təsdiqləmə linki göndərdik. Hesabınızı aktivləşdirmək üçün həmin linkə keçid edin.
+                        Biz <strong>{email || currentUser?.email}</strong> ünvanına təsdiqləmə linki göndərdik. Hesabınızı aktivləşdirmək üçün həmin linkə keçid edin.
                     </p>
 
                     <div className="space-y-4">
