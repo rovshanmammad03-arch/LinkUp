@@ -25,7 +25,7 @@ const MAIN_ROUTES = ['dashboard', 'discover', 'messages', 'notifications', 'land
 const SECONDARY_ROUTES = ['profile', 'settings', 'new-project', 'new-post', 'notifications'];
 
 function AppContent() {
-    const { currentUser, loading, setCurrentUser } = useAuth();
+    const { currentUser, loading } = useAuth();
 
     const [currentRoute, setCurrentRoute] = useState(() => {
         const saved = sessionStorage.getItem('currentRoute');
@@ -40,66 +40,10 @@ function AppContent() {
     const [historyStack, setHistoryStack] = useState([]);
     const [showOnboarding, setShowOnboarding] = useState(false);
     
-    // Login olandan sonra profiles cədvəlindən məlumatları çək və currentUser-ə əlavə et
+    // Login olandan sonra bütün profilləri localStorage-a yüklə (başqalarının məlumatları üçün)
     useEffect(() => {
         if (!currentUser?.id) return;
-        
-        const loadProfile = async () => {
-            try {
-                const { data, error } = await supabase
-                    .from('profiles')
-                    .select('*')
-                    .eq('id', currentUser.id)
-                    .single();
-                    
-                if (error && error.code === 'PGRST116') {
-                    console.log("Profil tapılmadı, yenisi yaradılır...");
-                    const localUsers = JSON.parse(localStorage.getItem('lu_users')) || [];
-                    const localUser = localUsers.find(u => u.id === currentUser.id);
-                    
-                    const newProfile = localUser || {
-                        id: currentUser.id,
-                        email: currentUser.email || '',
-                        name: currentUser.user_metadata?.name || 'İstifadəçi',
-                        university: '',
-                        field: '',
-                        level: 'Başlanğıc',
-                        bio: '',
-                        grad: 'from-brand-500 to-purple-500',
-                        skills: [],
-                        links: [],
-                        views: 0,
-                        followers: [],
-                        following: [],
-                        verified: false,
-                        createdAt: Date.now()
-                    };
-                    
-                    await supabase.from('profiles').insert([newProfile]);
-                    setCurrentUser(prev => ({ ...prev, ...newProfile }));
-                    return;
-                } else if (error) {
-                    throw error;
-                }
-                
-                if (data) {
-                    console.log("LOAD_PROFILE_DATA:", data.following);
-                    // currentUser-ə profil məlumatlarını əlavə et
-                    setCurrentUser(prev => ({ ...prev, ...data }));
-                    
-                    // localStorage-ı da yenilə
-                    const localUsers = JSON.parse(localStorage.getItem('lu_users')) || [];
-                    const localUsersMap = new Map(localUsers.map(u => [u.id, u]));
-                    localUsersMap.set(data.id, { ...localUsersMap.get(data.id), ...data });
-                    localStorage.setItem('lu_users', JSON.stringify(Array.from(localUsersMap.values())));
-                }
-            } catch (err) {
-                console.error("Profil yüklənərkən xəta:", err);
-            }
-        };
-        loadProfile();
 
-        // Bütün profilləri də yüklə (başqalarının məlumatları üçün)
         const fetchAllProfiles = async () => {
             try {
                 const { data, error } = await supabase.from('profiles').select('*');
