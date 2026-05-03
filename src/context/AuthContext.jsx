@@ -205,6 +205,7 @@ export function AuthProvider({ children }) {
             : authUser;
         
         setCurrentUser(mergedUser);
+        setLoading(false);
     };
 
     return (
