@@ -114,10 +114,18 @@ function AppContent() {
         const saved = sessionStorage.getItem('routeParams');
         return saved ? JSON.parse(saved) : {};
     });
-    // Naviqasiya tarixçəsi stack kimi saxlanır: [{ route, params }, ...]
+    const [dashboardRefreshKey, setDashboardRefreshKey] = useState(0);
     const [historyStack, setHistoryStack] = useState([]);
     const [showOnboarding, setShowOnboarding] = useState(false);
-    const [dashboardRefreshKey, setDashboardRefreshKey] = useState(0);
+
+    // Avtomatik yönləndirmə: İstifadəçi daxil olubsa və login/landing səhifəsindədirsə, Dashboard-a göndər
+    useEffect(() => {
+        const authRoutes = ['login', 'register', 'landing', 'forgot-password'];
+        if (currentUser && authRoutes.includes(currentRoute)) {
+            setCurrentRoute('dashboard');
+            sessionStorage.setItem('currentRoute', 'dashboard');
+        }
+    }, [currentUser, currentRoute]);
 
     const handleNavigate = (route, params = {}, clearHistory = false) => {
         if (clearHistory) {
