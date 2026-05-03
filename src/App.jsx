@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { supabase } from './services/supabaseClient';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
 import Navbar from './components/layout/Navbar';
@@ -40,33 +39,6 @@ function AppContent() {
     const [historyStack, setHistoryStack] = useState([]);
     const [showOnboarding, setShowOnboarding] = useState(false);
     
-    // Login olandan sonra bütün profilləri localStorage-a yüklə (başqalarının məlumatları üçün)
-    useEffect(() => {
-        if (!currentUser?.id) return;
-
-        const fetchAllProfiles = async () => {
-            try {
-                const { data, error } = await supabase.from('profiles').select('*');
-                if (error) throw error;
-                if (data && data.length > 0) {
-                    const localUsers = JSON.parse(localStorage.getItem('lu_users')) || [];
-                    const localUsersMap = new Map(localUsers.map(u => [u.id, u]));
-                    data.forEach(profile => {
-                        localUsersMap.set(profile.id, { ...localUsersMap.get(profile.id), ...profile });
-                    });
-                    // currentUser-i də əlavə et (Supabase auth istifadəçisi)
-                    if (!localUsersMap.has(currentUser.id)) {
-                        localUsersMap.set(currentUser.id, currentUser);
-                    }
-                    localStorage.setItem('lu_users', JSON.stringify(Array.from(localUsersMap.values())));
-                }
-            } catch (err) {
-                console.error("Profillər yüklənərkən xəta:", err);
-            }
-        };
-        fetchAllProfiles();
-    }, [currentUser?.id]);
-
     // Avtomatik yönləndirmə: İstifadəçi daxil olubsa və login/landing səhifəsindədirsə, Dashboard-a göndər
     useEffect(() => {
         const authRoutes = ['login', 'register', 'landing', 'forgot-password'];

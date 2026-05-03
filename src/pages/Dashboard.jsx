@@ -4,6 +4,7 @@ import { postsService } from '../services/postsService';
 import PostCard from '../components/feed/PostCard';
 import { Icon } from '@iconify/react';
 import { useTranslation } from 'react-i18next';
+import { supabase } from '../services/supabaseClient';
 
 function PostSkeleton() {
     return (
@@ -40,13 +41,28 @@ export default function Dashboard({ onNavigate }) {
         const loadPosts = async () => {
             setLoading(true);
             const allPosts = await postsService.getAll();
-            console.log('Yüklənən postlar:', allPosts);
+
+            // Bütün müəllifləri Supabase-dən çəkib localStorage-a yaz
+            try {
+                const { data: profiles } = await supabase.from('profiles').select('*');
+                if (profiles && profiles.length > 0) {
+                    const localUsers = JSON.parse(localStorage.getItem('lu_users')) || [];
+                    const map = new Map(localUsers.map(u => [u.id, u]));
+                    profiles.forEach(p => map.set(p.id, { ...map.get(p.id), ...p }));
+                    // currentUser-i də əlavə et
+                    if (currentUser?.id) map.set(currentUser.id, { ...map.get(currentUser.id), ...currentUser });
+                    localStorage.setItem('lu_users', JSON.stringify(Array.from(map.values())));
+                }
+            } catch (err) {
+                console.error('Profillər yüklənərkən xəta:', err);
+            }
+
+            let filtered = allPosts;
             if (feedType === 'following' && currentUser) {
                 const myFollowing = Array.isArray(currentUser.following) ? currentUser.following : [];
-                setPosts(allPosts.filter(p => myFollowing.includes(p.authorId) || p.authorId === currentUser.id));
-            } else {
-                setPosts(allPosts);
+                filtered = allPosts.filter(p => myFollowing.includes(p.authorId) || p.authorId === currentUser.id);
             }
+            setPosts(filtered);
             setLoading(false);
         };
         loadPosts();

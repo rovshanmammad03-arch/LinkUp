@@ -49,14 +49,16 @@ export default function PostCard({ post, index, onDelete, onUpdate, onNavigate }
     const { currentUser } = useAuth();
     const { t } = useTranslation();
     const authorRaw = getUser(post.authorId);
-    // Müəllif localStorage-da tapılmadıqda fallback istifadə et
-    const author = authorRaw || {
-        id: post.authorId,
-        name: 'İstifadəçi',
-        grad: 'from-brand-500 to-purple-500',
-        field: '',
-        avatar: null,
-    };
+    // Əgər post cari istifadəçinindirsə, birbaşa currentUser istifadə et (localStorage-dan asılı deyil)
+    const author = (post.authorId === currentUser?.id && currentUser)
+        ? currentUser
+        : authorRaw || {
+            id: post.authorId,
+            name: 'İstifadəçi',
+            grad: 'from-brand-500 to-purple-500',
+            field: '',
+            avatar: null,
+        };
 
     const [liked, setLiked] = useState(post.likes?.includes(currentUser?.id));
     const [likeCount, setLikeCount] = useState(post.likes?.length || 0);
