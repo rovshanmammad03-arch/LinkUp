@@ -26,6 +26,19 @@ const SECONDARY_ROUTES = ['profile', 'settings', 'new-project', 'new-post', 'not
 
 function AppContent() {
     const { currentUser, loading, setCurrentUser } = useAuth();
+
+    const [currentRoute, setCurrentRoute] = useState(() => {
+        const saved = sessionStorage.getItem('currentRoute');
+        if (saved) return saved;
+        return currentUser ? 'dashboard' : 'landing';
+    });
+    const [routeParams, setRouteParams] = useState(() => {
+        const saved = sessionStorage.getItem('routeParams');
+        return saved ? JSON.parse(saved) : {};
+    });
+    const [dashboardRefreshKey, setDashboardRefreshKey] = useState(0);
+    const [historyStack, setHistoryStack] = useState([]);
+    const [showOnboarding, setShowOnboarding] = useState(false);
     
     // Login olandan sonra profiles cədvəlindən məlumatları çək və currentUser-ə əlavə et
     useEffect(() => {
@@ -105,19 +118,6 @@ function AppContent() {
         };
         fetchAllProfiles();
     }, [currentUser?.id]);
-
-    const [currentRoute, setCurrentRoute] = useState(() => {
-        const saved = sessionStorage.getItem('currentRoute');
-        if (saved) return saved;
-        return currentUser ? 'dashboard' : 'landing';
-    });
-    const [routeParams, setRouteParams] = useState(() => {
-        const saved = sessionStorage.getItem('routeParams');
-        return saved ? JSON.parse(saved) : {};
-    });
-    const [dashboardRefreshKey, setDashboardRefreshKey] = useState(0);
-    const [historyStack, setHistoryStack] = useState([]);
-    const [showOnboarding, setShowOnboarding] = useState(false);
 
     // Avtomatik yönləndirmə: İstifadəçi daxil olubsa və login/landing səhifəsindədirsə, Dashboard-a göndər
     useEffect(() => {
