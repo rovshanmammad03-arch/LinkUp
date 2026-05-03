@@ -502,7 +502,7 @@ export default function Navbar({ onNavigate, currentRoute, canGoBack, onBack }) 
                         'Accept': 'application/json'
                       },
                       body: JSON.stringify({
-                        access_key: 'a0fc5d9d-6163-4a6a-9a39-847b0134db94', // Buraya yeni email üçün aldığınız key-i yazın
+                        access_key: '58456fe9-b300-496b-a901-2477bed40c30', // Buraya yeni email üçün aldığınız key-i yazın
                         subject: supportSubject || 'Lumify Dəstək / Şikayət',
                         from_name: currentUser?.name || 'Lumify İstifadəçisi',
                         email: currentUser?.email,
