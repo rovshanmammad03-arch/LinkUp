@@ -38,7 +38,7 @@ function AppContent() {
     const [dashboardRefreshKey, setDashboardRefreshKey] = useState(0);
     const [historyStack, setHistoryStack] = useState([]);
     const [showOnboarding, setShowOnboarding] = useState(false);
-    
+
     // Avtomatik yönləndirmə: İstifadəçi daxil olubsa və login/landing səhifəsindədirsə, Dashboard-a göndər
     useEffect(() => {
         const authRoutes = ['login', 'register', 'landing', 'forgot-password'];
@@ -55,7 +55,7 @@ function AppContent() {
         } else {
             const isGoingToSecondary = SECONDARY_ROUTES.includes(route);
             const isSameRoute = route === currentRoute && JSON.stringify(params) === JSON.stringify(routeParams);
-            
+
             if (isGoingToSecondary && !isSameRoute) {
                 // İkinci dərəcəli səhifəyə gedəndə cari mövqeyi stack-ə əlavə et
                 setHistoryStack(prev => [...prev, { route: currentRoute, params: routeParams }]);
@@ -128,12 +128,12 @@ function AppContent() {
             case 'new-post': return (
                 <>
                     <Dashboard key={dashboardRefreshKey} onNavigate={handleNavigate} />
-                    <NewPostModal 
-                        onClose={() => handleNavigate('dashboard')} 
+                    <NewPostModal
+                        onClose={() => handleNavigate('dashboard')}
                         onPostCreated={() => {
                             setDashboardRefreshKey(prev => prev + 1);
                             handleNavigate('dashboard');
-                        }} 
+                        }}
                     />
                 </>
             );
@@ -143,11 +143,11 @@ function AppContent() {
 
     return (
         <div className="min-h-screen" style={(!currentUser || currentRoute === 'landing') ? { background: '#050505' } : {}}>
-            <Navbar 
-                onNavigate={handleNavigate} 
-                currentRoute={currentRoute} 
-                canGoBack={canGoBack} 
-                onBack={handleBack} 
+            <Navbar
+                onNavigate={handleNavigate}
+                currentRoute={currentRoute}
+                canGoBack={canGoBack}
+                onBack={handleBack}
             />
             <main className="pt-20 pb-24 md:pb-8">
                 {renderPage()}

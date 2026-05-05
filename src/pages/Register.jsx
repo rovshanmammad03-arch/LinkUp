@@ -41,14 +41,14 @@ export default function Register({ onNavigate, onRegisterDone }) {
     // Şifrə gücü hesabla
     const getPasswordStrength = (pwd) => {
         if (!pwd) return null;
-        if (pwd.length < 6) return { level: 'weak', label: 'Çox zəif', color: 'bg-red-500', width: '25%' };
-        if (pwd.length < 8) return { level: 'fair', label: 'Zəif', color: 'bg-orange-500', width: '50%' };
+        if (pwd.length < 6) return { level: 'weak', label: t('auth.strength.veryWeak'), color: 'bg-red-500', width: '25%' };
+        if (pwd.length < 8) return { level: 'fair', label: t('auth.strength.weak'), color: 'bg-orange-500', width: '50%' };
         const hasUpper = /[A-Z]/.test(pwd);
         const hasNumber = /[0-9]/.test(pwd);
         const hasSpecial = /[^A-Za-z0-9]/.test(pwd);
         const score = (hasUpper ? 1 : 0) + (hasNumber ? 1 : 0) + (hasSpecial ? 1 : 0);
-        if (score >= 2) return { level: 'strong', label: 'Güclü', color: 'bg-emerald-500', width: '100%' };
-        return { level: 'medium', label: 'Orta', color: 'bg-yellow-500', width: '75%' };
+        if (score >= 2) return { level: 'strong', label: t('auth.strength.strong'), color: 'bg-emerald-500', width: '100%' };
+        return { level: 'medium', label: t('auth.strength.medium'), color: 'bg-yellow-500', width: '75%' };
     };
 
     const strength = getPasswordStrength(password);
@@ -58,12 +58,12 @@ export default function Register({ onNavigate, onRegisterDone }) {
         setError('');
 
         if (!isValidEmail(email)) {
-            setError('Düzgün e-poçt ünvanı daxil edin (məs. user@domain.com).');
+            setError(t('auth.invalidEmail'));
             return;
         }
 
         if (password.length < 8) {
-            setError('Şifrə minimum 8 simvol olmalıdır');
+            setError(t('auth.passwordError'));
             return;
         }
 
@@ -98,9 +98,9 @@ export default function Register({ onNavigate, onRegisterDone }) {
                         <Icon icon="mdi:shield-check-outline" className="text-brand-400 text-4xl animate-pulse" />
                     </div>
                     
-                    <h2 className="text-2xl font-bold text-white mb-4">Kodu daxil edin</h2>
+                    <h2 className="text-2xl font-bold text-white mb-4">{t('auth.otp.title')}</h2>
                     <p className="text-neutral-400 text-sm mb-8 leading-relaxed">
-                        Biz <strong>{email || currentUser?.email}</strong> ünvanına 6 rəqəmli təsdiqləmə kodu göndərdik.
+                        {t('auth.otp.desc', { email: email || currentUser?.email })}
                     </p>
 
                     <form onSubmit={handleVerifyOtp} className="space-y-4">
@@ -125,12 +125,12 @@ export default function Register({ onNavigate, onRegisterDone }) {
                             disabled={loading}
                             className="btn-primary w-full py-3 flex items-center justify-center gap-2 shadow-xl shadow-brand-500/30"
                         >
-                            {loading ? <Icon icon="mdi:loading" className="animate-spin" /> : <><Icon icon="mdi:check-circle-outline" /> Təsdiqlə</>}
+                            {loading ? <Icon icon="mdi:loading" className="animate-spin" /> : <><Icon icon="mdi:check-circle-outline" /> {t('auth.otp.verify')}</>}
                         </button>
                     </form>
 
                     <p className="mt-8 text-xs text-neutral-500 leading-relaxed">
-                        Məktub gəlməyib? Spam qovluğunu yoxlayın və ya bir neçə dəqiqə gözləyin.
+                        {t('auth.otp.resend')}
                     </p>
                 </div>
 
@@ -138,7 +138,7 @@ export default function Register({ onNavigate, onRegisterDone }) {
                     onClick={() => setIsSubmitted(false)} 
                     className="mt-8 text-neutral-500 hover:text-neutral-300 transition-colors text-sm flex items-center justify-center gap-2 mx-auto"
                 >
-                    <Icon icon="mdi:arrow-left" /> Məlumatları düzəlt
+                    <Icon icon="mdi:arrow-left" /> {t('auth.otp.editInfo')}
                 </button>
             </div>
         );
@@ -228,7 +228,7 @@ export default function Register({ onNavigate, onRegisterDone }) {
                                 onClick={() => setShowPassword(v => !v)}
                                 className="absolute right-3.5 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-neutral-300 transition-colors p-1"
                                 tabIndex={-1}
-                                aria-label={showPassword ? 'Şifrəni gizlə' : 'Şifrəni göstər'}
+                                aria-label={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
                             >
                                 <Icon icon={showPassword ? 'mdi:eye-off-outline' : 'mdi:eye-outline'} className="text-lg" />
                             </button>
@@ -251,7 +251,7 @@ export default function Register({ onNavigate, onRegisterDone }) {
                                 }`}>
                                     {strength.label}
                                     {strength.level === 'weak' || strength.level === 'fair'
-                                        ? ' — minimum 8 simvol lazımdır'
+                                        ? t('auth.strength.min8')
                                         : ''}
                                 </p>
                             </div>
@@ -295,7 +295,7 @@ export default function Register({ onNavigate, onRegisterDone }) {
                         disabled={loading}
                     >
                         {loading ? (
-                            <><Icon icon="mdi:loading" className="animate-spin" /> Qeydiyyatdan keçilir...</>
+                            <><Icon icon="mdi:loading" className="animate-spin" /> {t('auth.registering')}</>
                         ) : (
                             <>{t('auth.registerBtn')} <Icon icon="mdi:chevron-right" /></>
                         )}

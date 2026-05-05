@@ -121,6 +121,27 @@
       "design": "Design",
       "marketing": "Marketing",
       "other": "Other"
+    },
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "loading": "Loading...",
+    "passwordMin8": "Minimum 8 characters",
+    "registering": "Registering...",
+    "invalidEmail": "Please enter a valid email address (e.g. user@domain.com).",
+    "passwordError": "Password must be at least 8 characters",
+    "otp": {
+      "title": "Enter the code",
+      "desc": "We sent a 6-digit verification code to {{email}}.",
+      "verify": "Verify",
+      "resend": "Didn't receive the email? Check your spam folder or wait a few minutes.",
+      "editInfo": "Edit information"
+    },
+    "strength": {
+      "veryWeak": "Very weak",
+      "weak": "Weak",
+      "strong": "Strong",
+      "medium": "Medium",
+      "min8": " — minimum 8 characters required"
     }
   },
   "notifications": {

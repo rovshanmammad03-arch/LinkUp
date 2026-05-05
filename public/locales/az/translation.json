@@ -121,6 +121,27 @@
       "design": "Dizayn",
       "marketing": "Marketinq",
       "other": "Digər"
+    },
+    "showPassword": "Şifrəni göstər",
+    "hidePassword": "Şifrəni gizlə",
+    "loading": "Yüklənir...",
+    "passwordMin8": "Minimum 8 simvol",
+    "registering": "Qeydiyyatdan keçilir...",
+    "invalidEmail": "Düzgün e-poçt ünvanı daxil edin (məs. user@domain.com).",
+    "passwordError": "Şifrə minimum 8 simvol olmalıdır",
+    "otp": {
+      "title": "Kodu daxil edin",
+      "desc": "Biz {{email}} ünvanına 6 rəqəmli təsdiqləmə kodu göndərdik.",
+      "verify": "Təsdiqlə",
+      "resend": "Məktub gəlməyib? Spam qovluğunu yoxlayın və ya bir neçə dəqiqə gözləyin.",
+      "editInfo": "Məlumatları düzəlt"
+    },
+    "strength": {
+      "veryWeak": "Çox zəif",
+      "weak": "Zəif",
+      "strong": "Güclü",
+      "medium": "Orta",
+      "min8": " — minimum 8 simvol lazımdır"
     }
   },
   "notifications": {

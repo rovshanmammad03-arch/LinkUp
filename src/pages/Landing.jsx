@@ -204,12 +204,12 @@ function StatsBar() {
 // ─── FeatureCard ──────────────────────────────────────────────────────────────
 function FeatureCard({ icon, color, title, desc }) {
   const colorMap = {
-    brand:   { bg: 'bg-brand-500/10',   border: 'border-brand-500/20',   text: 'text-brand-400' },
-    purple:  { bg: 'bg-purple-500/10',  border: 'border-purple-500/20',  text: 'text-purple-400' },
-    cyan:    { bg: 'bg-cyan-500/10',    border: 'border-cyan-500/20',    text: 'text-cyan-400' },
+    brand: { bg: 'bg-brand-500/10', border: 'border-brand-500/20', text: 'text-brand-400' },
+    purple: { bg: 'bg-purple-500/10', border: 'border-purple-500/20', text: 'text-purple-400' },
+    cyan: { bg: 'bg-cyan-500/10', border: 'border-cyan-500/20', text: 'text-cyan-400' },
     emerald: { bg: 'bg-emerald-500/10', border: 'border-emerald-500/20', text: 'text-emerald-400' },
-    amber:   { bg: 'bg-amber-500/10',   border: 'border-amber-500/20',   text: 'text-amber-400' },
-    rose:    { bg: 'bg-rose-500/10',    border: 'border-rose-500/20',    text: 'text-rose-400' },
+    amber: { bg: 'bg-amber-500/10', border: 'border-amber-500/20', text: 'text-amber-400' },
+    rose: { bg: 'bg-rose-500/10', border: 'border-rose-500/20', text: 'text-rose-400' },
   };
   const style = colorMap[color] || colorMap.brand;
 
@@ -244,22 +244,22 @@ function FeaturesSection() {
 
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           <div data-animate data-animate-delay="1">
-            <FeatureCard icon="mdi:account-search-outline"      color="brand"   title={t('landing.features.skillSearch')}  desc={t('landing.features.skillSearchDesc')} />
+            <FeatureCard icon="mdi:account-search-outline" color="brand" title={t('landing.features.skillSearch')} desc={t('landing.features.skillSearchDesc')} />
           </div>
           <div data-animate data-animate-delay="2">
-            <FeatureCard icon="mdi:card-account-details-outline" color="purple"  title={t('landing.features.profile')}      desc={t('landing.features.profileDesc')} />
+            <FeatureCard icon="mdi:card-account-details-outline" color="purple" title={t('landing.features.profile')} desc={t('landing.features.profileDesc')} />
           </div>
           <div data-animate data-animate-delay="3">
-            <FeatureCard icon="mdi:message-text-outline"         color="cyan"    title={t('landing.features.messaging')}    desc={t('landing.features.messagingDesc')} />
+            <FeatureCard icon="mdi:message-text-outline" color="cyan" title={t('landing.features.messaging')} desc={t('landing.features.messagingDesc')} />
           </div>
           <div data-animate data-animate-delay="4">
-            <FeatureCard icon="mdi:monitor-dashboard"            color="emerald" title={t('landing.features.projects')}     desc={t('landing.features.projectsDesc')} />
+            <FeatureCard icon="mdi:monitor-dashboard" color="emerald" title={t('landing.features.projects')} desc={t('landing.features.projectsDesc')} />
           </div>
           <div data-animate data-animate-delay="5">
-            <FeatureCard icon="mdi:school-outline"               color="amber"   title={t('landing.features.university')}   desc={t('landing.features.universityDesc')} />
+            <FeatureCard icon="mdi:school-outline" color="amber" title={t('landing.features.university')} desc={t('landing.features.universityDesc')} />
           </div>
           <div data-animate data-animate-delay="6">
-            <FeatureCard icon="mdi:shield-check-outline"         color="rose"    title={t('landing.features.safe')}         desc={t('landing.features.safeDesc')} />
+            <FeatureCard icon="mdi:shield-check-outline" color="rose" title={t('landing.features.safe')} desc={t('landing.features.safeDesc')} />
           </div>
         </div>
       </div>
@@ -270,11 +270,11 @@ function FeaturesSection() {
 // ─── StepNode ─────────────────────────────────────────────────────────────────
 function StepNode({ number, color, title, desc, isLast }) {
   const colorMap = {
-    brand:   { bg: 'bg-brand-500/10',   text: 'text-brand-400',   border: 'border-brand-500/30' },
-    purple:  { bg: 'bg-purple-500/10',  text: 'text-purple-400',  border: 'border-purple-500/30' },
-    cyan:    { bg: 'bg-cyan-500/10',    text: 'text-cyan-400',    border: 'border-cyan-500/30' },
+    brand: { bg: 'bg-brand-500/10', text: 'text-brand-400', border: 'border-brand-500/30' },
+    purple: { bg: 'bg-purple-500/10', text: 'text-purple-400', border: 'border-purple-500/30' },
+    cyan: { bg: 'bg-cyan-500/10', text: 'text-cyan-400', border: 'border-cyan-500/30' },
     emerald: { bg: 'bg-emerald-500/10', text: 'text-emerald-400', border: 'border-emerald-500/30' },
-    amber:   { bg: 'bg-amber-500/10',   text: 'text-amber-400',   border: 'border-amber-500/30' },
+    amber: { bg: 'bg-amber-500/10', text: 'text-amber-400', border: 'border-amber-500/30' },
   };
   const style = colorMap[color] || colorMap.brand;
 
@@ -309,11 +309,11 @@ function HowItWorksSection() {
   const { t } = useTranslation();
 
   const steps = [
-    { number: '1', color: 'brand',   title: t('landing.steps.register'), desc: t('landing.steps.registerDesc') },
-    { number: '2', color: 'purple',  title: t('landing.steps.profile'),  desc: t('landing.steps.profileDesc') },
-    { number: '3', color: 'cyan',    title: t('landing.steps.discover'), desc: t('landing.steps.discoverDesc') },
-    { number: '4', color: 'emerald', title: t('landing.steps.connect'),  desc: t('landing.steps.connectDesc') },
-    { number: '5', color: 'amber',   title: t('landing.steps.create'),   desc: t('landing.steps.createDesc') },
+    { number: '1', color: 'brand', title: t('landing.steps.register'), desc: t('landing.steps.registerDesc') },
+    { number: '2', color: 'purple', title: t('landing.steps.profile'), desc: t('landing.steps.profileDesc') },
+    { number: '3', color: 'cyan', title: t('landing.steps.discover'), desc: t('landing.steps.discoverDesc') },
+    { number: '4', color: 'emerald', title: t('landing.steps.connect'), desc: t('landing.steps.connectDesc') },
+    { number: '5', color: 'amber', title: t('landing.steps.create'), desc: t('landing.steps.createDesc') },
   ];
 
   return (
@@ -532,3 +532,4 @@ function Footer({ onNavigate, scrollToSection }) {
     </footer>
   );
 }
+

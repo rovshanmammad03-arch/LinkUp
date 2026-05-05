@@ -60,7 +60,7 @@ export default function Login({ onNavigate }) {
                                 id="login-password"
                                 type={showPassword ? 'text' : 'password'}
                                 className="input-field pr-12"
-                                placeholder="••••••••"
+                                placeholder={t('auth.passwordMin8')}
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
                                 autoComplete="current-password"
@@ -71,7 +71,7 @@ export default function Login({ onNavigate }) {
                                 onClick={() => setShowPassword(v => !v)}
                                 className="absolute right-3.5 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-neutral-300 transition-colors p-1"
                                 tabIndex={-1}
-                                aria-label={showPassword ? 'Şifrəni gizlə' : 'Şifrəni göstər'}
+                                aria-label={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
                             >
                                 <Icon icon={showPassword ? 'mdi:eye-off-outline' : 'mdi:eye-outline'} className="text-lg" />
                             </button>
@@ -92,7 +92,7 @@ export default function Login({ onNavigate }) {
                         className="btn-primary w-full py-3 mt-4 text-base flex items-center justify-center gap-2 shadow-xl shadow-brand-500/30 disabled:opacity-50"
                     >
                         {loading ? (
-                            <><Icon icon="mdi:loading" className="animate-spin" /> Yüklənir...</>
+                            <><Icon icon="mdi:loading" className="animate-spin" /> {t('auth.loading')}</>
                         ) : (
                             <>{t('auth.loginBtn')} <Icon icon="mdi:arrow-right" /></>
                         )}
