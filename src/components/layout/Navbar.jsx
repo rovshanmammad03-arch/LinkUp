@@ -84,7 +84,7 @@ export default function Navbar({ onNavigate, currentRoute, canGoBack, onBack }) 
 
   useEffect(() => {
     if (!currentUser) return;
-    
+
     const updateUnreadCount = () => {
       const msgs = DB.get('messages');
       // Şəxsi: mənə gələn oxunmamış mesajlar — fərqli göndərənlərin sayı
@@ -119,7 +119,7 @@ export default function Navbar({ onNavigate, currentRoute, canGoBack, onBack }) 
     };
 
     window.addEventListener('storage', handleStorageChange);
-    
+
     // Hər 2 saniyədə bir yoxla (eyni tab-da dəyişikliklər üçün)
     const interval = setInterval(updateUnreadCount, 2000);
 
@@ -164,11 +164,8 @@ export default function Navbar({ onNavigate, currentRoute, canGoBack, onBack }) 
     return (
       <nav className="glass-nav fixed top-0 left-0 right-0 z-50 h-16">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-full flex items-center justify-between">
-          <div onClick={() => onNavigate('landing')} className="flex items-center gap-1.5 sm:gap-2 cursor-pointer">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-brand-500 to-purple-500 flex items-center justify-center">
-              <Icon icon="mdi:link-variant" className="text-white text-lg" />
-            </div>
-            <span className="font-semibold text-base">Lumify</span>
+          <div onClick={() => onNavigate('landing')} className="flex items-center gap-2 cursor-pointer">
+            <img src="/lumify-app-icon.png" alt="Lumify" className="h-9 w-9 object-contain" />
           </div>
           <div className="hidden md:flex items-center gap-1">
             <button onClick={() => document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' })} className="nav-link">{t('nav.features')}</button>
@@ -216,177 +213,174 @@ export default function Navbar({ onNavigate, currentRoute, canGoBack, onBack }) 
     <>
       <nav className="glass-nav fixed top-0 left-0 right-0 z-50 h-16">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-full flex items-center justify-between">
-        <div className="flex items-center gap-2 sm:gap-3 h-full">
-          {canGoBack && (
-            <button
-              onClick={onBack}
-              className="w-10 h-10 flex items-center justify-center rounded-xl bg-white/5 border border-white/10 text-neutral-400 hover:text-white hover:bg-white/10 transition-all anim-up"
-            >
-              <Icon icon="mdi:arrow-left" className="text-xl" />
+          <div className="flex items-center gap-2 sm:gap-3 h-full">
+            {canGoBack && (
+              <button
+                onClick={onBack}
+                className="w-10 h-10 flex items-center justify-center rounded-xl bg-white/5 border border-white/10 text-neutral-400 hover:text-white hover:bg-white/10 transition-all anim-up"
+              >
+                <Icon icon="mdi:arrow-left" className="text-xl" />
+              </button>
+            )}
+            <div onClick={() => onNavigate('dashboard', {}, true)} className="flex items-center gap-2 flex-shrink-0 cursor-pointer">
+              <img src="/lumify-app-icon.png" alt="Lumify" className="h-9 w-9 object-contain" />
+            </div>
+          </div>
+
+          <div className="hidden md:flex items-center gap-1">
+            <button onClick={() => onNavigate('dashboard', {}, true)} className={`nav-link ${currentRoute === 'dashboard' ? 'active' : ''}`}>
+              <Icon icon="mdi:view-dashboard" className="mr-1.5 text-lg" /> {t('nav.dashboard')}
             </button>
-          )}
-          <div onClick={() => onNavigate('dashboard', {}, true)} className="flex items-center gap-2 flex-shrink-0 cursor-pointer">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-brand-500 to-purple-500 flex items-center justify-center">
-              <Icon icon="mdi:link-variant" className="text-white text-lg" />
-            </div>
-            <span className="font-semibold text-base hidden sm:inline">Lumify</span>
+            <button onClick={() => onNavigate('discover', {}, true)} className={`nav-link ${currentRoute === 'discover' ? 'active' : ''}`}>
+              <Icon icon="mdi:compass-outline" className="mr-1.5 text-lg" /> {t('nav.discover')}
+            </button>
+            <button onClick={() => onNavigate('new-post')} className="nav-link">
+              <Icon icon="mdi:plus-circle-outline" className="mr-1.5 text-lg" /> {t('nav.share')}
+            </button>
+            <button onClick={() => onNavigate('messages', {}, true)} className={`nav-link relative ${currentRoute === 'messages' ? 'active' : ''}`}>
+              <Icon icon="mdi:message-outline" className="mr-1.5 text-lg" /> {t('nav.messages')}
+              {unreadMsgCount > 0 && (
+                <span className="ml-1.5 min-w-[18px] h-[18px] px-1 bg-brand-500 text-white text-[10px] font-bold rounded-full inline-flex items-center justify-center">
+                  {unreadMsgCount}
+                </span>
+              )}
+            </button>
           </div>
-        </div>
 
-        <div className="hidden md:flex items-center gap-1">
-          <button onClick={() => onNavigate('dashboard', {}, true)} className={`nav-link ${currentRoute === 'dashboard' ? 'active' : ''}`}>
-            <Icon icon="mdi:view-dashboard" className="mr-1.5 text-lg" /> {t('nav.dashboard')}
-          </button>
-          <button onClick={() => onNavigate('discover', {}, true)} className={`nav-link ${currentRoute === 'discover' ? 'active' : ''}`}>
-            <Icon icon="mdi:compass-outline" className="mr-1.5 text-lg" /> {t('nav.discover')}
-          </button>
-          <button onClick={() => onNavigate('new-post')} className="nav-link">
-            <Icon icon="mdi:plus-circle-outline" className="mr-1.5 text-lg" /> {t('nav.share')}
-          </button>
-          <button onClick={() => onNavigate('messages', {}, true)} className={`nav-link relative ${currentRoute === 'messages' ? 'active' : ''}`}>
-            <Icon icon="mdi:message-outline" className="mr-1.5 text-lg" /> {t('nav.messages')}
-            {unreadMsgCount > 0 && (
-              <span className="ml-1.5 min-w-[18px] h-[18px] px-1 bg-brand-500 text-white text-[10px] font-bold rounded-full inline-flex items-center justify-center">
-                {unreadMsgCount}
-              </span>
-            )}
-          </button>
-        </div>
-
-        <div className="flex items-center gap-1 sm:gap-2 md:gap-4">
-          {/* Notifications */}
-          <div className="relative" ref={notifRef}>
-            <Tooltip content={t('nav.notifications')}>
-              <button onClick={toggleNotif} className="text-neutral-500 hover:text-neutral-900 dark:hover:text-white p-2 transition-colors relative flex items-center rounded-lg hover:bg-black/5 dark:hover:bg-white/5">
-                <Icon icon="mdi:bell-outline" className="text-xl" />
-                {notifs.filter(n => !n.read).length > 0 && (
-                  <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
-                )}
-              </button>
-            </Tooltip>
-            {notifOpen && (
-              <div className="fixed top-14 left-4 right-4 sm:absolute sm:top-full sm:left-auto sm:right-0 mt-2 sm:mt-2 sm:w-80 max-w-[400px] sm:max-w-none mx-auto bg-white dark:bg-neutral-900 rounded-xl border border-black/10 dark:border-white/10 shadow-xl dark:shadow-2xl overflow-hidden z-[60]">
-                <div className="p-3 border-b border-black/8 dark:border-white/10 flex items-center justify-between">
-                  <span className="text-xs font-medium text-neutral-700 dark:text-neutral-300">{t('nav.notifications')}</span>
-                  <button
-                    onClick={() => { setNotifOpen(false); onNavigate('notifications'); }}
-                    className="text-[10px] text-brand-500 dark:text-brand-400 hover:text-brand-600 dark:hover:text-brand-300 transition-colors"
-                  >{t('nav.viewAll')}</button>
-                </div>
-                <div className="max-h-80 overflow-y-auto">
-                  {notifs.length === 0 ? (
-                    <div className="p-4 text-center text-xs text-neutral-400 dark:text-neutral-500">{t('nav.noNotifications')}</div>
-                  ) : (
-                    notifs.slice(0, 5).map(n => {
-                      const sender = (() => { try { return (JSON.parse(localStorage.getItem('lu_users')) || []).find(u => u.id === n.fromUserId); } catch(e) { return null; } })();
-                      return (
-                        <div
-                          key={n.id}
-                          onClick={() => { setNotifOpen(false); onNavigate('notifications'); }}
-                          className={`flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 transition-colors ${!n.read ? 'bg-brand-500/5' : ''}`}
-                        >
-                          <div className={`w-8 h-8 rounded-full bg-gradient-to-br ${sender?.grad || 'from-brand-500 to-purple-500'} flex items-center justify-center text-[10px] font-bold text-white shrink-0 overflow-hidden`}>
-                            {sender?.avatar ? <img src={sender.avatar} className="w-full h-full object-cover" /> : (sender?.name?.split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase() || '?')}
-                          </div>
-                          <div className="min-w-0 flex-1">
-                            <p className="text-xs text-neutral-800 dark:text-neutral-200 leading-snug">
-                              <span className="font-semibold">{sender?.name}</span> {n.text}
-                            </p>
-                            <p className="text-[10px] text-neutral-400 mt-0.5">{(() => { const m = Math.floor((Date.now()-n.ts)/60000); return m < 1 ? 'İndi' : m < 60 ? m+' dəq' : Math.floor(m/60)+' saat'; })()}</p>
-                          </div>
-                          {!n.read && <div className="w-1.5 h-1.5 bg-brand-500 rounded-full shrink-0"></div>}
-                        </div>
-                      );
-                    })
+          <div className="flex items-center gap-1 sm:gap-2 md:gap-4">
+            {/* Notifications */}
+            <div className="relative" ref={notifRef}>
+              <Tooltip content={t('nav.notifications')}>
+                <button onClick={toggleNotif} className="text-neutral-500 hover:text-neutral-900 dark:hover:text-white p-2 transition-colors relative flex items-center rounded-lg hover:bg-black/5 dark:hover:bg-white/5">
+                  <Icon icon="mdi:bell-outline" className="text-xl" />
+                  {notifs.filter(n => !n.read).length > 0 && (
+                    <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
                   )}
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Profile */}
-          <button onClick={() => onNavigate('profile', {}, true)} className="flex items-center gap-2 pl-1 pr-1 py-1 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 transition-colors">
-            <div className={`w-8 h-8 rounded-full bg-gradient-to-br ${currentUser.grad || 'from-brand-500 to-purple-500'} flex items-center justify-center text-[10px] text-white font-bold overflow-hidden border border-black/10 dark:border-white/10`}>
-              {(navAvatar || currentUser.avatar) ? <img src={navAvatar || currentUser.avatar} className="w-full h-full object-cover" /> : initials(currentUser.name)}
-            </div>
-            <span className="text-sm font-medium hidden sm:inline">{currentUser.name.split(' ')[0]}</span>
-          </button>
-
-          {/* Settings */}
-          <div className="relative" ref={settingsRef}>
-            <Tooltip content={t('nav.settings')}>
-              <button onClick={toggleSettings} className="text-neutral-500 hover:text-neutral-900 dark:hover:text-white p-1 transition-colors relative flex items-center rounded-lg hover:bg-black/5 dark:hover:bg-white/5">
-                <Icon icon="mdi:cog-outline" className="text-xl" />
-              </button>
-            </Tooltip>
-            {settingsOpen && (
-              <div className="absolute right-0 top-full mt-2 w-52 bg-white dark:bg-neutral-900/95 backdrop-blur-xl rounded-xl border border-black/10 dark:border-white/10 shadow-xl dark:shadow-2xl overflow-hidden z-[60]">
-                <div className="p-3 border-b border-black/5 dark:border-white/5 bg-neutral-50 dark:bg-black/60">
-                  <span className="text-xs font-medium text-neutral-600 dark:text-neutral-300">{t('nav.settings')}</span>
-                </div>
-                <div className="p-2 flex flex-col gap-1 text-neutral-600 dark:text-neutral-300">
-                  {/* Settings Page Link */}
-                  <button onClick={() => { setSettingsOpen(false); onNavigate('settings'); }} className="w-full flex items-center gap-2 p-2 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 transition-colors text-left text-sm hover:text-neutral-900 dark:hover:text-white">
-                    <Icon icon="mdi:account-cog-outline" className="text-lg text-brand-400" /> {t('settingsPage.title')}
-                  </button>
-                  
-                  {/* Language selector */}
-                  <div className="relative">
+                </button>
+              </Tooltip>
+              {notifOpen && (
+                <div className="fixed top-14 left-4 right-4 sm:absolute sm:top-full sm:left-auto sm:right-0 mt-2 sm:mt-2 sm:w-80 max-w-[400px] sm:max-w-none mx-auto bg-white dark:bg-neutral-900 rounded-xl border border-black/10 dark:border-white/10 shadow-xl dark:shadow-2xl overflow-hidden z-[60]">
+                  <div className="p-3 border-b border-black/8 dark:border-white/10 flex items-center justify-between">
+                    <span className="text-xs font-medium text-neutral-700 dark:text-neutral-300">{t('nav.notifications')}</span>
                     <button
-                      onClick={() => setLangOpen(!langOpen)}
-                      className="w-full flex items-center justify-between p-2 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 transition-colors text-sm hover:text-neutral-900 dark:hover:text-white"
-                    >
-                      <div className="flex items-center gap-2">
-                        <Icon icon="mdi:translate" className="text-lg text-brand-400" />
-                        {t('nav.language')}
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-[10px] text-neutral-400 dark:text-neutral-500 bg-black/5 dark:bg-white/5 px-1.5 py-0.5 rounded">{currentLang.flag} {currentLang.code.toUpperCase()}</span>
-                        <Icon icon="mdi:chevron-right" className={`text-sm text-neutral-400 dark:text-neutral-500 transition-transform ${langOpen ? 'rotate-90' : ''}`} />
-                      </div>
-                    </button>
-                    {langOpen && (
-                      <div className="mt-1 mx-1 bg-neutral-50 dark:bg-black/60 rounded-xl border border-black/5 dark:border-white/5 overflow-hidden">
-                        {LANGUAGES.map(lang => (
-                          <button
-                            key={lang.code}
-                            onClick={() => handleLangChange(lang.code)}
-                            className={`w-full flex items-center gap-3 px-3 py-2 text-xs transition-colors text-left ${i18n.language === lang.code ? 'text-neutral-900 dark:text-white bg-black/8 dark:bg-white/10' : 'text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5'}`}
+                      onClick={() => { setNotifOpen(false); onNavigate('notifications'); }}
+                      className="text-[10px] text-brand-500 dark:text-brand-400 hover:text-brand-600 dark:hover:text-brand-300 transition-colors"
+                    >{t('nav.viewAll')}</button>
+                  </div>
+                  <div className="max-h-80 overflow-y-auto">
+                    {notifs.length === 0 ? (
+                      <div className="p-4 text-center text-xs text-neutral-400 dark:text-neutral-500">{t('nav.noNotifications')}</div>
+                    ) : (
+                      notifs.slice(0, 5).map(n => {
+                        const sender = (() => { try { return (JSON.parse(localStorage.getItem('lu_users')) || []).find(u => u.id === n.fromUserId); } catch (e) { return null; } })();
+                        return (
+                          <div
+                            key={n.id}
+                            onClick={() => { setNotifOpen(false); onNavigate('notifications'); }}
+                            className={`flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 transition-colors ${!n.read ? 'bg-brand-500/5' : ''}`}
                           >
-                            <span className="text-sm">{lang.flag}</span>
-                            <span className="font-medium">{lang.label}</span>
-                            {i18n.language === lang.code && <Icon icon="mdi:check" className="ml-auto text-brand-400 text-sm" />}
-                          </button>
-                        ))}
-                      </div>
+                            <div className={`w-8 h-8 rounded-full bg-gradient-to-br ${sender?.grad || 'from-brand-500 to-purple-500'} flex items-center justify-center text-[10px] font-bold text-white shrink-0 overflow-hidden`}>
+                              {sender?.avatar ? <img src={sender.avatar} className="w-full h-full object-cover" /> : (sender?.name?.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase() || '?')}
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <p className="text-xs text-neutral-800 dark:text-neutral-200 leading-snug">
+                                <span className="font-semibold">{sender?.name}</span> {n.text}
+                              </p>
+                              <p className="text-[10px] text-neutral-400 mt-0.5">{(() => { const m = Math.floor((Date.now() - n.ts) / 60000); return m < 1 ? 'İndi' : m < 60 ? m + ' dəq' : Math.floor(m / 60) + ' saat'; })()}</p>
+                            </div>
+                            {!n.read && <div className="w-1.5 h-1.5 bg-brand-500 rounded-full shrink-0"></div>}
+                          </div>
+                        );
+                      })
                     )}
                   </div>
-
-                  <button onClick={toggleTheme} className="w-full flex items-center justify-between p-2 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 transition-colors text-sm hover:text-neutral-900 dark:hover:text-white">
-                    <div className="flex items-center gap-2">
-                      <Icon icon={theme === 'dark' ? 'mdi:weather-sunny' : 'mdi:weather-night'} className="text-lg text-brand-400" />
-                      <span>{theme === 'dark' ? t('nav.lightMode') : t('nav.darkMode')}</span>
-                    </div>
-                    <div className={`w-9 h-5 rounded-full transition-colors relative ${theme === 'dark' ? 'bg-brand-500' : 'bg-neutral-300 dark:bg-neutral-700'}`}>
-                      <div className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform ${theme === 'dark' ? 'left-[18px]' : 'left-0.5'}`} />
-                    </div>
-                  </button>
-                  <button onClick={() => { setSettingsOpen(false); setSupportModalOpen(true); }} className="w-full flex items-center gap-2 p-2 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 transition-colors text-left text-sm hover:text-neutral-900 dark:hover:text-white">
-                    <Icon icon="mdi:help-circle-outline" className="text-lg text-brand-400" /> {t('nav.help')}
-                  </button>
-                  <div className="h-px w-full bg-black/8 dark:bg-white/10 my-1"></div>
-                  <button onClick={() => {
-                    setSettingsOpen(false);
-                    logout();
-                    onNavigate('landing', {}, true);
-                  }} className="w-full flex items-center gap-2 p-2 rounded-lg hover:bg-red-500/10 transition-colors text-left text-sm text-red-500 hover:text-red-600 dark:text-red-400 dark:hover:text-red-300">
-                    <Icon icon="mdi:logout" className="text-lg" /> {t('nav.logout')}
-                  </button>
                 </div>
+              )}
+            </div>
+
+            {/* Profile */}
+            <button onClick={() => onNavigate('profile', {}, true)} className="flex items-center gap-2 pl-1 pr-1 py-1 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 transition-colors">
+              <div className={`w-8 h-8 rounded-full bg-gradient-to-br ${currentUser.grad || 'from-brand-500 to-purple-500'} flex items-center justify-center text-[10px] text-white font-bold overflow-hidden border border-black/10 dark:border-white/10`}>
+                {(navAvatar || currentUser.avatar) ? <img src={navAvatar || currentUser.avatar} className="w-full h-full object-cover" /> : initials(currentUser.name)}
               </div>
-            )}
+              <span className="text-sm font-medium hidden sm:inline">{currentUser.name.split(' ')[0]}</span>
+            </button>
+
+            {/* Settings */}
+            <div className="relative" ref={settingsRef}>
+              <Tooltip content={t('nav.settings')}>
+                <button onClick={toggleSettings} className="text-neutral-500 hover:text-neutral-900 dark:hover:text-white p-1 transition-colors relative flex items-center rounded-lg hover:bg-black/5 dark:hover:bg-white/5">
+                  <Icon icon="mdi:cog-outline" className="text-xl" />
+                </button>
+              </Tooltip>
+              {settingsOpen && (
+                <div className="absolute right-0 top-full mt-2 w-52 bg-white dark:bg-neutral-900/95 backdrop-blur-xl rounded-xl border border-black/10 dark:border-white/10 shadow-xl dark:shadow-2xl overflow-hidden z-[60]">
+                  <div className="p-3 border-b border-black/5 dark:border-white/5 bg-neutral-50 dark:bg-black/60">
+                    <span className="text-xs font-medium text-neutral-600 dark:text-neutral-300">{t('nav.settings')}</span>
+                  </div>
+                  <div className="p-2 flex flex-col gap-1 text-neutral-600 dark:text-neutral-300">
+                    {/* Settings Page Link */}
+                    <button onClick={() => { setSettingsOpen(false); onNavigate('settings'); }} className="w-full flex items-center gap-2 p-2 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 transition-colors text-left text-sm hover:text-neutral-900 dark:hover:text-white">
+                      <Icon icon="mdi:account-cog-outline" className="text-lg text-brand-400" /> {t('settingsPage.title')}
+                    </button>
+
+                    {/* Language selector */}
+                    <div className="relative">
+                      <button
+                        onClick={() => setLangOpen(!langOpen)}
+                        className="w-full flex items-center justify-between p-2 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 transition-colors text-sm hover:text-neutral-900 dark:hover:text-white"
+                      >
+                        <div className="flex items-center gap-2">
+                          <Icon icon="mdi:translate" className="text-lg text-brand-400" />
+                          {t('nav.language')}
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-[10px] text-neutral-400 dark:text-neutral-500 bg-black/5 dark:bg-white/5 px-1.5 py-0.5 rounded">{currentLang.flag} {currentLang.code.toUpperCase()}</span>
+                          <Icon icon="mdi:chevron-right" className={`text-sm text-neutral-400 dark:text-neutral-500 transition-transform ${langOpen ? 'rotate-90' : ''}`} />
+                        </div>
+                      </button>
+                      {langOpen && (
+                        <div className="mt-1 mx-1 bg-neutral-50 dark:bg-black/60 rounded-xl border border-black/5 dark:border-white/5 overflow-hidden">
+                          {LANGUAGES.map(lang => (
+                            <button
+                              key={lang.code}
+                              onClick={() => handleLangChange(lang.code)}
+                              className={`w-full flex items-center gap-3 px-3 py-2 text-xs transition-colors text-left ${i18n.language === lang.code ? 'text-neutral-900 dark:text-white bg-black/8 dark:bg-white/10' : 'text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5'}`}
+                            >
+                              <span className="text-sm">{lang.flag}</span>
+                              <span className="font-medium">{lang.label}</span>
+                              {i18n.language === lang.code && <Icon icon="mdi:check" className="ml-auto text-brand-400 text-sm" />}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    <button onClick={toggleTheme} className="w-full flex items-center justify-between p-2 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 transition-colors text-sm hover:text-neutral-900 dark:hover:text-white">
+                      <div className="flex items-center gap-2">
+                        <Icon icon={theme === 'dark' ? 'mdi:weather-sunny' : 'mdi:weather-night'} className="text-lg text-brand-400" />
+                        <span>{theme === 'dark' ? t('nav.lightMode') : t('nav.darkMode')}</span>
+                      </div>
+                      <div className={`w-9 h-5 rounded-full transition-colors relative ${theme === 'dark' ? 'bg-brand-500' : 'bg-neutral-300 dark:bg-neutral-700'}`}>
+                        <div className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform ${theme === 'dark' ? 'left-[18px]' : 'left-0.5'}`} />
+                      </div>
+                    </button>
+                    <button onClick={() => { setSettingsOpen(false); setSupportModalOpen(true); }} className="w-full flex items-center gap-2 p-2 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 transition-colors text-left text-sm hover:text-neutral-900 dark:hover:text-white">
+                      <Icon icon="mdi:help-circle-outline" className="text-lg text-brand-400" /> {t('nav.help')}
+                    </button>
+                    <div className="h-px w-full bg-black/8 dark:bg-white/10 my-1"></div>
+                    <button onClick={() => {
+                      setSettingsOpen(false);
+                      logout();
+                      onNavigate('landing', {}, true);
+                    }} className="w-full flex items-center gap-2 p-2 rounded-lg hover:bg-red-500/10 transition-colors text-left text-sm text-red-500 hover:text-red-600 dark:text-red-400 dark:hover:text-red-300">
+                      <Icon icon="mdi:logout" className="text-lg" /> {t('nav.logout')}
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
-        </div>
         </div>
       </nav>
 
@@ -422,7 +416,7 @@ export default function Navbar({ onNavigate, currentRoute, canGoBack, onBack }) 
       {supportModalOpen && createPortal(
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/40 backdrop-blur-md anim-fade-in" style={{ margin: 0 }}>
           <div className="bg-white dark:bg-neutral-900 rounded-3xl w-full max-w-md overflow-hidden shadow-2xl anim-scale-in flex flex-col max-h-[90vh] border border-black/5 dark:border-white/10 relative">
-            
+
             {/* Header */}
             <div className="px-6 py-6 border-b border-black/5 dark:border-white/5 flex items-start justify-between">
               <div>
@@ -433,17 +427,17 @@ export default function Navbar({ onNavigate, currentRoute, canGoBack, onBack }) 
                   Sual, şikayət və ya təkliflərinizi komandamıza göndərin.
                 </p>
               </div>
-              <button 
+              <button
                 onClick={() => setSupportModalOpen(false)}
                 className="w-8 h-8 flex items-center justify-center rounded-full bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-neutral-500 transition-colors shrink-0"
               >
                 <Icon icon="mdi:close" className="text-lg" />
               </button>
             </div>
-            
+
             {/* Body */}
             <div className="p-6 overflow-y-auto space-y-5">
-              
+
               {supportSuccess && (
                 <div className="p-4 rounded-2xl bg-green-50 dark:bg-green-500/10 border border-green-200 dark:border-green-500/20 text-green-700 dark:text-green-400 text-sm flex items-center gap-3 font-medium anim-fade-in">
                   <div className="w-8 h-8 rounded-full bg-green-100 dark:bg-green-500/20 flex items-center justify-center shrink-0">
@@ -464,7 +458,7 @@ export default function Navbar({ onNavigate, currentRoute, canGoBack, onBack }) 
                   className="w-full bg-neutral-50 dark:bg-black/20 border border-neutral-200 dark:border-white/10 focus:border-brand-500 focus:bg-white dark:focus:bg-neutral-900 focus:ring-4 focus:ring-brand-500/10 rounded-2xl px-4 py-3 text-sm text-neutral-900 dark:text-white transition-all outline-none disabled:opacity-50"
                 />
               </div>
-              
+
               <div>
                 <label className="block text-sm font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5 ml-1">Mesajınız</label>
                 <textarea
@@ -511,21 +505,21 @@ export default function Navbar({ onNavigate, currentRoute, canGoBack, onBack }) 
                     });
                     const result = await response.json();
                     if (result.success) {
-                        setSupportSuccess(true);
-                        setTimeout(() => {
-                           setSupportModalOpen(false);
-                           setSupportSuccess(false);
-                           setSupportSubject('');
-                           setSupportMessage('');
-                        }, 2500);
+                      setSupportSuccess(true);
+                      setTimeout(() => {
+                        setSupportModalOpen(false);
+                        setSupportSuccess(false);
+                        setSupportSubject('');
+                        setSupportMessage('');
+                      }, 2500);
                     } else {
-                        alert("Xəta baş verdi. Zəhmət olmasa biraz sonra yenidən cəhd edin.");
+                      alert("Xəta baş verdi. Zəhmət olmasa biraz sonra yenidən cəhd edin.");
                     }
                   } catch (e) {
-                      console.error(e);
-                      alert("İnternet bağlantınızı yoxlayın.");
+                    console.error(e);
+                    alert("İnternet bağlantınızı yoxlayın.");
                   } finally {
-                      setSupportSubmitting(false);
+                    setSupportSubmitting(false);
                   }
                 }}
                 disabled={!supportMessage.trim() || supportSubmitting || supportSuccess}
@@ -549,7 +543,7 @@ export default function Navbar({ onNavigate, currentRoute, canGoBack, onBack }) 
                 )}
               </button>
             </div>
-            
+
           </div>
         </div>,
         document.body
