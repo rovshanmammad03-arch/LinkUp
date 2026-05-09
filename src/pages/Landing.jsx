@@ -461,10 +461,7 @@ function Footer({ onNavigate, scrollToSection }) {
           {/* Left: logo + tagline */}
           <div className="flex flex-col gap-3">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-brand-500 to-purple-500 flex items-center justify-center">
-                <Icon icon="mdi:link-variant" className="text-white text-base" />
-              </div>
-              <span className="font-semibold text-white">Lumify</span>
+              <img src="/lumify-header-logo.png" alt="Lumify Logo" className="h-10 w-auto object-contain" />
             </div>
             <p className="text-neutral-500 text-sm font-light">{t('landing.footerTagline')}</p>
           </div>

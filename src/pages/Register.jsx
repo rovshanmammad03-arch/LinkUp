@@ -7,7 +7,7 @@ import { isValidEmail } from '../services/verification';
 export default function Register({ onNavigate, onRegisterDone }) {
     const { t } = useTranslation();
     const { register, currentUser, verifyOtp, signInWithGoogle } = useAuth();
-    
+
     const [name, setName] = useState('');
     const [surname, setSurname] = useState('');
     const [email, setEmail] = useState('');
@@ -93,11 +93,11 @@ export default function Register({ onNavigate, onRegisterDone }) {
             <div className="max-w-md mx-auto px-4 sm:px-6 py-8 sm:py-12 anim-up text-center">
                 <div className="glass-card rounded-3xl p-8 sm:p-10 border border-white/10 shadow-2xl relative overflow-hidden">
                     <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-brand-500 to-purple-500"></div>
-                    
+
                     <div className="w-20 h-20 rounded-2xl bg-brand-500/10 flex items-center justify-center mx-auto mb-8 ring-1 ring-brand-500/20">
                         <Icon icon="mdi:shield-check-outline" className="text-brand-400 text-4xl animate-pulse" />
                     </div>
-                    
+
                     <h2 className="text-2xl font-bold text-white mb-4">{t('auth.otp.title')}</h2>
                     <p className="text-neutral-400 text-sm mb-8 leading-relaxed">
                         {t('auth.otp.desc', { email: email || currentUser?.email })}
@@ -109,8 +109,8 @@ export default function Register({ onNavigate, onRegisterDone }) {
                                 <Icon icon="mdi:alert-circle-outline" /> {error}
                             </div>
                         )}
-                        
-                        <input 
+
+                        <input
                             type="text"
                             placeholder="000000"
                             maxLength={6}
@@ -120,7 +120,7 @@ export default function Register({ onNavigate, onRegisterDone }) {
                             required
                         />
 
-                        <button 
+                        <button
                             type="submit"
                             disabled={loading}
                             className="btn-primary w-full py-3 flex items-center justify-center gap-2 shadow-xl shadow-brand-500/30"
@@ -134,8 +134,8 @@ export default function Register({ onNavigate, onRegisterDone }) {
                     </p>
                 </div>
 
-                <button 
-                    onClick={() => setIsSubmitted(false)} 
+                <button
+                    onClick={() => setIsSubmitted(false)}
                     className="mt-8 text-neutral-500 hover:text-neutral-300 transition-colors text-sm flex items-center justify-center gap-2 mx-auto"
                 >
                     <Icon icon="mdi:arrow-left" /> {t('auth.otp.editInfo')}
@@ -147,8 +147,8 @@ export default function Register({ onNavigate, onRegisterDone }) {
     return (
         <div className="max-w-md mx-auto px-4 sm:px-6 py-8 sm:py-12 anim-up">
             <div className="text-center mb-8">
-                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-brand-500 to-purple-500 flex items-center justify-center mx-auto mb-6 shadow-2xl shadow-brand-500/20">
-                    <Icon icon="mdi:link-variant" className="text-white text-3xl" />
+                <div className="w-20 h-20 flex items-center justify-center mx-auto mb-6">
+                    <img src="/lumify-app-icon.png" alt="Lumify Icon" className="w-full h-full object-contain rounded-2xl shadow-xl" />
                 </div>
                 <h1 className="text-3xl font-bold text-white mb-2">{t('auth.joinPlatform')}</h1>
                 <p className="text-neutral-400 text-sm">{t('auth.joinPlatformDesc')}</p>
@@ -243,12 +243,11 @@ export default function Register({ onNavigate, onRegisterDone }) {
                                         style={{ width: strength.width }}
                                     />
                                 </div>
-                                <p className={`text-[10px] font-semibold ${
-                                    strength.level === 'weak' ? 'text-red-400' :
-                                    strength.level === 'fair' ? 'text-orange-400' :
-                                    strength.level === 'medium' ? 'text-yellow-400' :
-                                    'text-emerald-400'
-                                }`}>
+                                <p className={`text-[10px] font-semibold ${strength.level === 'weak' ? 'text-red-400' :
+                                        strength.level === 'fair' ? 'text-orange-400' :
+                                            strength.level === 'medium' ? 'text-yellow-400' :
+                                                'text-emerald-400'
+                                    }`}>
                                     {strength.label}
                                     {strength.level === 'weak' || strength.level === 'fair'
                                         ? t('auth.strength.min8')
