@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="az" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LinkUp — Öz Sahəndəki İnsanları Tap</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        brand: {
+                            50:'#eef2ff',100:'#e0e7ff',200:'#c7d2fe',300:'#a5b4fc',
+                            400:'#818cf8',500:'#6366f1',600:'#4f46e5',700:'#4338ca',
+                            800:'#3730a3',900:'#312e81'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-grid">
+
+    <!-- Toast -->
+    <div class="toast-box" id="toastBox"></div>
+
+    <!-- Modal -->
+    <div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeModal()">
+        <div class="modal-box" id="modalBox"></div>
+    </div>
+
+    <!-- Guest Nav -->
+    <nav id="guestNav" class="glass-nav fixed top-0 left-0 right-0 z-50 h-16 hidden">
+        <div class="max-w-6xl mx-auto px-6 h-full flex items-center justify-between">
+            <a href="#" onclick="navigate('landing')" class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-brand-500 to-purple-500 flex items-center justify-center">
+                    <iconify-icon icon="mdi:link-variant" class="text-white text-lg"></iconify-icon>
+                </div>
+                <span class="font-semibold text-base">LinkUp</span>
+            </a>
+            <div class="hidden md:flex items-center gap-1">
+                <a onclick="scrollToSection('features')" class="nav-link">Xüsusiyyətlər</a>
+                <a onclick="scrollToSection('how')" class="nav-link">Necə İşləyir</a>
+            </div>
+            <div class="flex items-center gap-3">
+                <button onclick="navigate('login')" class="btn-outline btn-sm hidden sm:inline-flex">Daxil Ol</button>
+                <button onclick="navigate('register')" class="btn-primary btn-sm">Qeydiyyat</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- App Nav -->
+    <nav id="appNav" class="glass-nav fixed top-0 left-0 right-0 z-50 h-16 hidden">
+        <div class="max-w-6xl mx-auto px-6 h-full flex items-center justify-between">
+            <a href="#" onclick="navigate('dashboard')" class="flex items-center gap-2 flex-shrink-0">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-brand-500 to-purple-500 flex items-center justify-center">
+                    <iconify-icon icon="mdi:link-variant" class="text-white text-lg"></iconify-icon>
+                </div>
+                <span class="font-semibold text-base hidden sm:inline">LinkUp</span>
+            </a>
+            
+            <div class="hidden md:flex items-center gap-1">
+                <a onclick="navigate('dashboard')" class="nav-link" data-nav="dashboard">
+                    <iconify-icon icon="mdi:view-dashboard-outline" class="mr-1"></iconify-icon>Dashboard
+                </a>
+                <a onclick="navigate('discover')" class="nav-link" data-nav="discover">
+                    <iconify-icon icon="mdi:compass-outline" class="mr-1"></iconify-icon>Kəşf Et
+                </a>
+                <a onclick="openNewPost()" class="nav-link cursor-pointer" title="Yeni Paylaşım">
+                    <iconify-icon icon="mdi:plus-circle-outline" class="mr-1"></iconify-icon>Paylaş
+                </a>
+                <a onclick="navigate('messages')" class="nav-link relative" data-nav="messages">
+                    <iconify-icon icon="mdi:message-outline" class="mr-1"></iconify-icon>Mesajlar
+                    <span id="msgDot" class="notif-dot hidden"></span>
+                </a>
+            </div>
+
+            <div class="flex items-center gap-2 md:gap-3">
+                <!-- Notifications -->
+                <div class="relative" id="bellWrap">
+                    <button onclick="toggleNotifDrop()" class="text-neutral-500 hover:text-white p-2 transition-colors relative flex items-center rounded-lg hover:bg-white/5">
+                        <iconify-icon icon="mdi:bell-outline" class="text-xl"></iconify-icon>
+                        <span id="notifDot" class="notif-dot hidden"></span>
+                    </button>
+                    <!-- Dropdown Content -->
+                    <div id="notifDrop" class="hidden absolute right-0 top-full mt-2 w-80 max-w-[90vw] glass-card rounded-xl border border-white/10 shadow-2xl overflow-hidden z-[60]">
+                        <div class="p-3 border-b border-white/5 flex items-center justify-between bg-black/40">
+                            <span class="text-xs font-medium text-neutral-300">Bildirimlər</span>
+                            <button onclick="navigate('notifications');toggleNotifDrop()" class="text-[10px] text-brand-400 hover:text-brand-300 transition-colors">Hamısına Bax</button>
+                        </div>
+                        <div id="notifDropList" class="max-h-80 overflow-y-auto" style="scrollbar-width:thin"></div>
+                    </div>
+                </div>
+
+                <button onclick="navigate('profile')" class="flex items-center gap-2 pl-1 pr-2 py-1 rounded-lg hover:bg-white/5 transition-colors">
+                    <div id="navAvatar" class="w-8 h-8 rounded-full bg-gradient-to-br from-brand-500 to-purple-500 flex items-center justify-center text-xs font-semibold overflow-hidden"></div>
+                    <span id="navName" class="text-sm hidden sm:inline"></span>
+                </button>
+                
+                <!-- Settings Dropdown -->
+                <div class="relative" id="settingsWrap">
+                    <button onclick="toggleSettingsDrop()" class="text-neutral-500 hover:text-white p-1 transition-colors relative flex items-center rounded-lg hover:bg-white/5" title="Ayarlar">
+                        <iconify-icon icon="mdi:cog-outline" class="text-xl"></iconify-icon>
+                    </button>
+                    <!-- Settings Content -->
+                    <div id="settingsDrop" class="hidden absolute right-0 top-full mt-2 w-52 bg-neutral-900/95 backdrop-blur-xl rounded-xl border border-white/10 shadow-2xl overflow-hidden z-[60]">
+                        <div class="p-3 border-b border-white/5 bg-black/60 flex items-center justify-between">
+                            <span class="text-xs font-medium text-neutral-300">Ayarlar</span>
+                        </div>
+                        <div class="p-2 flex flex-col gap-1 text-neutral-300">
+                            <button onclick="changeLanguage()" class="w-full flex items-center justify-between p-2 rounded-lg hover:bg-white/10 transition-colors text-sm hover:text-white">
+                                <div class="flex items-center gap-2"><iconify-icon icon="mdi:translate" class="text-lg text-brand-400"></iconify-icon> Dil</div>
+                                <span class="text-[10px] text-neutral-500 bg-white/5 px-1.5 py-0.5 rounded">AZ</span>
+                            </button>
+                            <button onclick="toggleTheme()" class="w-full flex items-center justify-between p-2 rounded-lg hover:bg-white/10 transition-colors text-sm hover:text-white">
+                                <div class="flex items-center gap-2"><iconify-icon id="themeIcon" icon="mdi:weather-sunny" class="text-lg text-brand-400"></iconify-icon> <span id="themeText">Açıq Mod</span></div>
+                            </button>
+                            <button onclick="showHelp()" class="w-full flex items-center gap-2 p-2 rounded-lg hover:bg-white/10 transition-colors text-left text-sm hover:text-white">
+                                <iconify-icon icon="mdi:help-circle-outline" class="text-lg text-brand-400"></iconify-icon> Kömək
+                            </button>
+                            <button onclick="switchProfileTab('liked');navigate('profile')" class="w-full flex items-center gap-2 p-2 rounded-lg hover:bg-white/10 transition-colors text-left text-sm hover:text-white">
+                                <iconify-icon icon="mdi:heart-outline" class="text-lg text-brand-400"></iconify-icon> Bəyəndiklərim
+                            </button>
+                            <div class="h-px w-full bg-white/10 my-1"></div>
+                            <button onclick="handleLogout()" class="w-full flex items-center gap-2 p-2 rounded-lg hover:bg-red-500/15 transition-colors text-left text-sm text-red-400 hover:text-red-300">
+                                <iconify-icon icon="mdi:logout" class="text-lg"></iconify-icon> Çıxış
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Bottom Nav -->
+        <div id="mobileNav" class="hidden md:hidden fixed bottom-0 left-0 right-0 z-50 glass-nav border-t border-white/8 border-b-0">
+            <div class="flex items-center justify-around py-2">
+                <button onclick="navigate('dashboard')" class="flex flex-col items-center gap-0.5 p-2 text-neutral-500" data-mnav="dashboard">
+                    <iconify-icon icon="mdi:view-dashboard-outline" class="text-xl"></iconify-icon><span class="text-[10px]">Ana</span>
+                </button>
+                <button onclick="navigate('discover')" class="flex flex-col items-center gap-0.5 p-2 text-neutral-500" data-mnav="discover">
+                    <iconify-icon icon="mdi:compass-outline" class="text-xl"></iconify-icon><span class="text-[10px]">Kəşf</span>
+                </button>
+                <button onclick="openNewPost()" class="flex flex-col items-center gap-0.5 p-2 text-neutral-500 hover:text-white transition-colors">
+                    <iconify-icon icon="mdi:plus-circle-outline" class="text-xl"></iconify-icon><span class="text-[10px]">Paylaş</span>
+                </button>
+                <button onclick="navigate('messages')" class="flex flex-col items-center gap-0.5 p-2 text-neutral-500 relative" data-mnav="messages">
+                    <iconify-icon icon="mdi:message-outline" class="text-xl"></iconify-icon><span class="text-[10px]">Mesaj</span>
+                </button>
+                <button onclick="navigate('profile')" class="flex flex-col items-center gap-0.5 p-2 text-neutral-500" data-mnav="profile">
+                    <iconify-icon icon="mdi:account-outline" class="text-xl"></iconify-icon><span class="text-[10px]">Profil</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Landing Page -->
+    <div id="landingPage" class="hidden">
+        <section class="relative pt-40 md:pt-48 pb-20 md:pb-32 overflow-hidden">
+            <div class="glow-orb w-72 h-72 bg-brand-500/20 top-20 -left-20"></div>
+            <div class="glow-orb w-96 h-96 bg-purple-500/10 bottom-0 right-0" style="animation-delay:2s"></div>
+            <div class="max-w-6xl mx-auto px-6 text-center relative z-10">
+                <div class="inline-flex mb-6">
+                    <span class="badge"><iconify-icon icon="mdi:rocket-launch-outline" class="text-sm"></iconify-icon>Azərbaycanın ilk peşə əlaqə platforması</span>
+                </div>
+                <h1 class="text-4xl md:text-6xl lg:text-7xl font-semibold tracking-tight leading-[1.1] mb-6">
+                    <span class="gradient-text-subtle">Öz sahəndəki</span><br>
+                    <span class="gradient-text">insanları tap</span>
+                </h1>
+                <p class="text-base md:text-lg text-neutral-400 font-light leading-relaxed max-w-2xl mx-auto mb-10">
+                    Universitetdə oxuyursan, amma eyni sahədə olan digər insanlarla tanış ola bilmirsən?
+                    LinkUp ilə bacarıqlı insanları tap, birlikdə layihələr qur, inkişaf et.
+                </p>
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16">
+                    <button onclick="navigate('register')" class="btn-secondary flex items-center gap-2">
+                        <iconify-icon icon="mdi:account-plus-outline"></iconify-icon>Pulsuz Qeydiyyat
+                    </button>
+                    <a onclick="navigate('discover')" class="btn-outline flex items-center gap-2 cursor-pointer">
+                        <iconify-icon icon="mdi:compass-outline"></iconify-icon>Platformanı Kəşf Et
+                    </a>
+                </div>
+                <div class="grid grid-cols-3 gap-4 max-w-lg mx-auto">
+                    <div class="text-center"><div class="stat-num gradient-text">2.4K+</div><div class="text-xs text-neutral-500 mt-1">İstifadəçi</div></div>
+                    <div class="text-center"><div class="stat-num gradient-text">180+</div><div class="text-xs text-neutral-500 mt-1">Layihə</div></div>
+                    <div class="text-center"><div class="stat-num gradient-text">35+</div><div class="text-xs text-neutral-500 mt-1">Universitet</div></div>
+                </div>
+            </div>
+        </section>
+        <section id="features" class="py-24 section-fade">
+            <div class="max-w-6xl mx-auto px-6">
+                <div class="text-center mb-16">
+                    <span class="badge mb-4 inline-flex"><iconify-icon icon="mdi:star-four-points-outline"></iconify-icon>Xüsusiyyətlər</span>
+                    <h2 class="text-3xl md:text-4xl font-semibold tracking-tight mb-4">Niyə <span class="gradient-text">LinkUp</span>?</h2>
+                    <p class="text-neutral-400 font-light max-w-xl mx-auto">Sadəcə sosial şəbəkə deyil — öz sahəndə inkişaf etmək üçün lazım olan hər şey bir yerdə.</p>
+                </div>
+                <div class="grid md:grid-cols-3 gap-6">
+                    <div class="glass-card rounded-2xl p-7 card-hover"><div class="w-12 h-12 rounded-xl bg-brand-500/10 border border-brand-500/20 flex items-center justify-center mb-5"><iconify-icon icon="mdi:account-search-outline" class="text-brand-400 text-2xl"></iconify-icon></div><h3 class="text-base font-medium mb-2">Bacarıq Əsaslı Axtarış</h3><p class="text-sm text-neutral-400 font-light leading-relaxed">Müəyyən bacarıqlara görə insanları tap. Filtrlərlə nəticələri daralt.</p></div>
+                    <div class="glass-card rounded-2xl p-7 card-hover"><div class="w-12 h-12 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center mb-5"><iconify-icon icon="mdi:card-account-details-outline" class="text-purple-400 text-2xl"></iconify-icon></div><h3 class="text-base font-medium mb-2">Profil & Portfolio</h3><p class="text-sm text-neutral-400 font-light leading-relaxed">CV, portfolio linkləri, bacarıq səviyyələri və bio ilə özünü təqdim et.</p></div>
+                    <div class="glass-card rounded-2xl p-7 card-hover"><div class="w-12 h-12 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center mb-5"><iconify-icon icon="mdi:message-text-outline" class="text-cyan-400 text-2xl"></iconify-icon></div><h3 class="text-base font-medium mb-2">Birbaşa Əlaqə</h3><p class="text-sm text-neutral-400 font-light leading-relaxed">Platforma daxilində mesaj göndər. Sosial olmasan belə bacarıqların danışsın.</p></div>
+                    <div class="glass-card rounded-2xl p-7 card-hover"><div class="w-12 h-12 rounded-xl bg-green-500/10 border border-green-500/20 flex items-center justify-center mb-5"><iconify-icon icon="mdi:folder-star-outline" class="text-green-400 text-2xl"></iconify-icon></div><h3 class="text-base font-medium mb-2">Layihə Elanları</h3><p class="text-sm text-neutral-400 font-light leading-relaxed">Komanda axtaran layihələrə müraciət et ya öz layihən üçün insan tap.</p></div>
+                    <div class="glass-card rounded-2xl p-7 card-hover"><div class="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center mb-5"><iconify-icon icon="mdi:school-outline" class="text-amber-400 text-2xl"></iconify-icon></div><h3 class="text-base font-medium mb-2">Universitetdən Asılı Olmayaraq</h3><p class="text-sm text-neutral-400 font-light leading-relaxed">Fərqli universitetlərdən, hətta universitet oxumayan təcrübəli insanlarla əlaqə qur.</p></div>
+                    <div class="glass-card rounded-2xl p-7 card-hover"><div class="w-12 h-12 rounded-xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center mb-5"><iconify-icon icon="mdi:shield-check-outline" class="text-rose-400 text-2xl"></iconify-icon></div><h3 class="text-base font-medium mb-2">Təhlükəsiz Platforma</h3><p class="text-sm text-neutral-400 font-light leading-relaxed">Əlaqə tələbi sistemi ilə spam-dan qorun. Razılaşdıqdan sonra məlumatlar paylaşılır.</p></div>
+                </div>
+            </div>
+        </section>
+        <section id="how" class="py-24 section-fade">
+            <div class="max-w-6xl mx-auto px-6">
+                <div class="text-center mb-16">
+                    <span class="badge mb-4 inline-flex"><iconify-icon icon="mdi:cog-outline"></iconify-icon>İstifadə Axını</span>
+                    <h2 class="text-3xl md:text-4xl font-semibold tracking-tight mb-4">Necə <span class="gradient-text">işləyir</span>?</h2>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+                    <div class="glass-card rounded-2xl p-5 text-center card-hover"><div class="w-9 h-9 rounded-full bg-brand-500/20 border border-brand-500/30 flex items-center justify-center mx-auto mb-3"><span class="text-brand-400 font-semibold text-sm">1</span></div><h3 class="text-xs font-medium mb-1">Qeydiyyat</h3><p class="text-[10px] text-neutral-500 font-light">E-poçt ilə</p></div>
+                    <div class="glass-card rounded-2xl p-5 text-center card-hover"><div class="w-9 h-9 rounded-full bg-purple-500/20 border border-purple-500/30 flex items-center justify-center mx-auto mb-3"><span class="text-purple-400 font-semibold text-sm">2</span></div><h3 class="text-xs font-medium mb-1">Profil Yarat</h3><p class="text-[10px] text-neutral-500 font-light">Bacarıqlarını əlavə et</p></div>
+                    <div class="glass-card rounded-2xl p-5 text-center card-hover"><div class="w-9 h-9 rounded-full bg-cyan-500/20 border border-cyan-500/30 flex items-center justify-center mx-auto mb-3"><span class="text-cyan-400 font-semibold text-sm">3</span></div><h3 class="text-xs font-medium mb-1">Kəşf Et</h3><p class="text-[10px] text-neutral-500 font-light">Axtar, filtrlə</p></div>
+                    <div class="glass-card rounded-2xl p-5 text-center card-hover"><div class="w-9 h-9 rounded-full bg-green-500/20 border border-green-500/30 flex items-center justify-center mx-auto mb-3"><span class="text-green-400 font-semibold text-sm">4</span></div><h3 class="text-xs font-medium mb-1">Əlaqə Qur</h3><p class="text-[10px] text-neutral-500 font-light">Mesaj, əlaqə tələbi</p></div>
+                    <div class="glass-card rounded-2xl p-5 text-center card-hover col-span-2 md:col-span-1"><div class="w-9 h-9 rounded-full bg-amber-500/20 border border-amber-500/30 flex items-center justify-center mx-auto mb-3"><span class="text-amber-400 font-semibold text-sm">5</span></div><h3 class="text-xs font-medium mb-1">Birlikdə Yarat</h3><p class="text-[10px] text-neutral-500 font-light">Layihələr qur</p></div>
+                </div>
+            </div>
+        </section>
+        <section class="py-24 section-fade">
+            <div class="max-w-6xl mx-auto px-6">
+                <div class="glass-card rounded-3xl p-12 md:p-16 text-center relative overflow-hidden">
+                    <div class="glow-orb w-64 h-64 bg-brand-500/20 -top-20 left-1/2 -translate-x-1/2"></div>
+                    <div class="relative z-10">
+                        <h2 class="text-3xl md:text-4xl font-semibold tracking-tight mb-4">Hazırsan? <span class="gradient-text">Qoşul</span>.</h2>
+                        <p class="text-neutral-400 font-light max-w-lg mx-auto mb-8">Sən də öz sahəndə olan insanlarla tanış ol, birlikdə layihələr qur.</p>
+                        <button onclick="navigate('register')" class="btn-primary flex items-center gap-2 mx-auto"><iconify-icon icon="mdi:account-plus-outline"></iconify-icon>İndi Qeydiyyat Ol</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <footer class="border-t border-white/5 py-10">
+            <div class="max-w-6xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-2"><div class="w-7 h-7 rounded-lg bg-gradient-to-br from-brand-500 to-purple-500 flex items-center justify-center"><iconify-icon icon="mdi:link-variant" class="text-white text-sm"></iconify-icon></div><span class="font-semibold text-sm">LinkUp</span></div>
+                <p class="text-xs text-neutral-600">© 2025 LinkUp. Bütün hüquqlar qorunur. 🇦🇿</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- App Container -->
+    <div id="appContainer" class="hidden pt-20 pb-24 md:pb-8 min-h-screen">
+        <main id="appMain" class="max-w-6xl mx-auto px-6"></main>
+    </div>
+
+    <!-- Onboarding Overlay -->
+    <div id="onboardingOverlay" class="hidden fixed inset-0 z-[100] bg-black/90 backdrop-blur-sm flex items-center justify-center p-4">
+        <div id="onboardingContent" class="w-full max-w-md"></div>
+    </div>
+
+    <script src="js/app.js"></script>
+    
+</body>
+</html>
