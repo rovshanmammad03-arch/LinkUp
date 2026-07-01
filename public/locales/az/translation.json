@@ -456,6 +456,76 @@
     "resendLink": "Doğrulama kodunu yenidən göndər",
     "goToVerify": "Doğrulama səhifəsinə keç"
   },
+  "marketplace": {
+    "tab": "Marketplace",
+    "tabDesc": "İcma tərəfindən paylaşılan GitHub layihələrini kəşf edin",
+    "addProject": "Layihə Əlavə Et",
+    "form": {
+      "addTitle": "Marketplace-ə Layihə Əlavə Et",
+      "editTitle": "Layihəni Redaktə Et",
+      "title": "Layihənin Adı",
+      "githubUrl": "GitHub URL",
+      "shortDesc": "Qısa Açıqlama",
+      "fullDesc": "Ətraflı Açıqlama",
+      "category": "Kateqoriya",
+      "categoryPlaceholder": "Kateqoriya seçin",
+      "tags": "Etiketlər",
+      "images": "Ekran görüntüləri",
+      "submit": "Yadda saxla",
+      "cancel": "Ləğv et"
+    },
+    "error": {
+      "invalidGithubUrl": "URL https://github.com/ ilə başlamalıdır",
+      "emptyTitle": "Layihənin adı mütləqdir",
+      "emptyShortDesc": "Qısa açıqlama mütləqdir",
+      "noImages": "Ən azı bir ekran görüntüsü tələb olunur",
+      "invalidFormat": "Yalnız PNG, JPG, JPEG və WEBP şəkilləri qəbul edilir",
+      "fileTooLarge": "Şəkil 5 MB-dan kiçik olmalıdır",
+      "maxImages": "Maksimum 5 şəkil yükləmək olar",
+      "generic": "Xəta baş verdi. Yenidən cəhd edin."
+    },
+    "detail": {
+      "viewOnGitHub": "GitHub-da Bax",
+      "star": "Bəyən",
+      "stars": "Bəyənmə",
+      "views": "Baxış",
+      "createdAt": "Əlavə olundu",
+      "by": "tərəfindən"
+    },
+    "sort": {
+      "newest": "Ən yeni",
+      "stars": "Ən çox bəyənilən",
+      "views": "Ən çox baxılan"
+    },
+    "filter": {
+      "allCategories": "Bütün kateqoriyalar"
+    },
+    "empty": {
+      "title": "Hələ layihə yoxdur",
+      "desc": "GitHub layihənizi ilk paylaşan siz olun!",
+      "searchTitle": "Nəticə tapılmadı",
+      "searchDesc": "Fərqli axtarış termini və ya kateqoriya sınayın."
+    },
+    "card": {
+      "edit": "Redaktə et",
+      "delete": "Sil",
+      "github": "GitHub-da Bax"
+    },
+    "success": {
+      "created": "Layihə Marketplace-ə əlavə edildi!",
+      "updated": "Layihə yeniləndi.",
+      "deleted": "Layihə Marketplace-dən silindi.",
+      "starred": "Layihə bəyənildi!",
+      "unstarred": "Bəyənmə geri alındı."
+    },
+    "uploader": {
+      "title": "Ekran görüntüsü yüklə",
+      "hint": "PNG, JPG, WEBP · maks {{maxSizeMB}}MB · {{maxImages}} şəkilə qədər",
+      "preview": "Önizləmə",
+      "remove": "Şəkli sil",
+      "zoneLabel": "Şəkil yüklə"
+    }
+  },
   "settingsPage": {
     "title": "Tənzimləmələr",
     "account": "Hesab",

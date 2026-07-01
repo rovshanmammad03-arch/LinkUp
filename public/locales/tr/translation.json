@@ -432,6 +432,76 @@
     "resendLink": "Doğrulama kodunu yeniden gönder",
     "goToVerify": "Doğrulama sayfasına git"
   },
+  "marketplace": {
+    "tab": "Pazar Yeri",
+    "tabDesc": "Topluluk tarafından paylaşılan GitHub projelerini keşfedin",
+    "addProject": "Proje Ekle",
+    "form": {
+      "addTitle": "Pazar Yerine Proje Ekle",
+      "editTitle": "Projeyi Düzenle",
+      "title": "Proje Adı",
+      "githubUrl": "GitHub URL",
+      "shortDesc": "Kısa Açıklama",
+      "fullDesc": "Tam Açıklama",
+      "category": "Kategori",
+      "categoryPlaceholder": "Kategori seçin",
+      "tags": "Etiketler",
+      "images": "Ekran Görüntüleri",
+      "submit": "Kaydet",
+      "cancel": "İptal"
+    },
+    "error": {
+      "invalidGithubUrl": "URL https://github.com/ ile başlamalıdır",
+      "emptyTitle": "Proje adı zorunludur",
+      "emptyShortDesc": "Kısa açıklama zorunludur",
+      "noImages": "En az bir ekran görüntüsü gereklidir",
+      "invalidFormat": "Yalnızca PNG, JPG, JPEG ve WEBP kabul edilir",
+      "fileTooLarge": "Görsel 5 MB'dan küçük olmalıdır",
+      "maxImages": "Maksimum 5 görsel yüklenebilir",
+      "generic": "Bir şeyler ters gitti. Lütfen tekrar deneyin."
+    },
+    "detail": {
+      "viewOnGitHub": "GitHub'da Gör",
+      "star": "Beğen",
+      "stars": "Beğeni",
+      "views": "Görüntüleme",
+      "createdAt": "Eklendi",
+      "by": "tarafından"
+    },
+    "sort": {
+      "newest": "En yeni",
+      "stars": "En beğenilen",
+      "views": "En çok görüntülenen"
+    },
+    "filter": {
+      "allCategories": "Tüm kategoriler"
+    },
+    "empty": {
+      "title": "Henüz proje yok",
+      "desc": "GitHub projenizi ilk paylaşan siz olun!",
+      "searchTitle": "Sonuç bulunamadı",
+      "searchDesc": "Farklı bir arama terimi veya kategori deneyin."
+    },
+    "card": {
+      "edit": "Düzenle",
+      "delete": "Sil",
+      "github": "GitHub'da Gör"
+    },
+    "success": {
+      "created": "Proje Pazar Yerine eklendi!",
+      "updated": "Proje güncellendi.",
+      "deleted": "Proje Pazar Yerinden kaldırıldı.",
+      "starred": "Proje beğenildi!",
+      "unstarred": "Beğeni kaldırıldı."
+    },
+    "uploader": {
+      "title": "Ekran görüntüsü yükle",
+      "hint": "PNG, JPG, WEBP · maks {{maxSizeMB}}MB · {{maxImages}} görsele kadar",
+      "preview": "Önizleme",
+      "remove": "Görseli kaldır",
+      "zoneLabel": "Görsel yükle"
+    }
+  },
   "settingsPage": {
     "title": "Ayarlar",
     "account": "Hesap",

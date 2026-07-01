@@ -453,6 +453,76 @@
     "resendLink": "Resend verification code",
     "goToVerify": "Go to verification page"
   },
+  "marketplace": {
+    "tab": "Marketplace",
+    "tabDesc": "Discover GitHub projects shared by the community",
+    "addProject": "Add Project",
+    "form": {
+      "addTitle": "Add Project to Marketplace",
+      "editTitle": "Edit Project",
+      "title": "Project Name",
+      "githubUrl": "GitHub URL",
+      "shortDesc": "Short Description",
+      "fullDesc": "Full Description",
+      "category": "Category",
+      "categoryPlaceholder": "Select category",
+      "tags": "Tags",
+      "images": "Screenshots",
+      "submit": "Save",
+      "cancel": "Cancel"
+    },
+    "error": {
+      "invalidGithubUrl": "URL must start with https://github.com/",
+      "emptyTitle": "Project name is required",
+      "emptyShortDesc": "Short description is required",
+      "noImages": "At least one screenshot is required",
+      "invalidFormat": "Only PNG, JPG, JPEG and WEBP images are accepted",
+      "fileTooLarge": "Image must be smaller than 5 MB",
+      "maxImages": "Maximum 5 images allowed",
+      "generic": "Something went wrong. Please try again."
+    },
+    "detail": {
+      "viewOnGitHub": "View on GitHub",
+      "star": "Star",
+      "stars": "Stars",
+      "views": "Views",
+      "createdAt": "Added on",
+      "by": "by"
+    },
+    "sort": {
+      "newest": "Newest",
+      "stars": "Most Starred",
+      "views": "Most Viewed"
+    },
+    "filter": {
+      "allCategories": "All Categories"
+    },
+    "empty": {
+      "title": "No projects yet",
+      "desc": "Be the first to showcase your GitHub project!",
+      "searchTitle": "No results found",
+      "searchDesc": "Try a different search term or category."
+    },
+    "card": {
+      "edit": "Edit",
+      "delete": "Delete",
+      "github": "View on GitHub"
+    },
+    "success": {
+      "created": "Project added to Marketplace!",
+      "updated": "Project updated successfully.",
+      "deleted": "Project removed from Marketplace.",
+      "starred": "Project starred!",
+      "unstarred": "Star removed."
+    },
+    "uploader": {
+      "title": "Upload Screenshots",
+      "hint": "PNG, JPG, WEBP · max {{maxSizeMB}}MB · up to {{maxImages}} images",
+      "preview": "Preview",
+      "remove": "Remove image",
+      "zoneLabel": "Upload images"
+    }
+  },
   "settingsPage": {
     "title": "Settings",
     "account": "Account",

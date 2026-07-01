@@ -1,16 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { DB, getUser, initials, addNotification } from '../services/db';
+import { DB, initials, addNotification } from '../services/db';
 import { supabase } from '../services/supabaseClient';
-import { projectsService } from '../services/projectsService';
 import { Icon } from '@iconify/react';
-import ProjectApplicantsModal from '../components/discover/ProjectApplicantsModal';
 import ConfirmModal from '../components/common/ConfirmModal';
 import Button from '../components/common/Button';
+import ShowcaseCard from '../components/marketplace/ShowcaseCard';
+import ShowcaseFormModal from '../components/marketplace/ShowcaseFormModal';
+import ShowcaseDetailModal from '../components/marketplace/ShowcaseDetailModal';
+import LoadingSpinner from '../components/common/LoadingSpinner';
 import { useScrollLock } from '../hooks/useScrollLock';
 import { useTranslation } from 'react-i18next';
 import EmptyState from '../components/common/EmptyState';
-import { getOpenSlots, allSlotsClosed, normalizeRoleSlots } from '../services/roleSlotUtils';
+import { marketplaceService, filterBySearch, filterByCategory, sortProjects } from '../services/marketplaceService';
 
 function translateField(field, t) {
     const map = {
@@ -32,61 +34,79 @@ function translateLevel(level, t) {
 }
 
 export default function Discover({ onNavigate }) {
-    const { currentUser, refreshUser, setCurrentUser } = useAuth();
+    const { currentUser, setCurrentUser } = useAuth();
     const { t } = useTranslation();
+
+    // ── Tab state ─────────────────────────────────────────────────────────
     const [tab, setTab] = useState('people');
+
+    // ── People tab state ──────────────────────────────────────────────────
     const [users, setUsers] = useState([]);
-    const [projects, setProjects] = useState([]);
     const [search, setSearch] = useState('');
-    const [isSortOpen, setIsSortOpen] = useState(false);
-    const [sortBy, setSortBy] = useState('newest');
-    const [selectedApplicantsProject, setSelectedApplicantsProject] = useState(null);
-    const [openOptionsId, setOpenOptionsId] = useState(null);
+
+    // ── Marketplace tab state ─────────────────────────────────────────────
+    const [marketplaceProjects, setMarketplaceProjects] = useState([]);
+    const [marketplaceLoading, setMarketplaceLoading] = useState(false);
+    const [marketplaceSearch, setMarketplaceSearch] = useState('');
+    const [marketplaceCategoryFilter, setMarketplaceCategoryFilter] = useState('all');
+    const [marketplaceSortBy, setMarketplaceSortBy] = useState('newest');
+    const [showAddModal, setShowAddModal] = useState(false);
+    const [editingProject, setEditingProject] = useState(null);
+    const [detailProject, setDetailProject] = useState(null);
+    const [userStarredIds, setUserStarredIds] = useState(new Set());
     const [projectToDeleteId, setProjectToDeleteId] = useState(null);
+
+    // ── Toast ─────────────────────────────────────────────────────────────
     const [toast, setToast] = useState(null);
 
-    const [levelFilter, setLevelFilter] = useState('all');
-    const [fieldFilter, setFieldFilter] = useState('all');
-    const [isLevelOpen, setIsLevelOpen] = useState(false);
-    const [isFieldOpen, setIsFieldOpen] = useState(false);
-    const [applySlotModal, setApplySlotModal] = useState(null); // { projectId, openSlots }
-
-    useScrollLock(!!selectedApplicantsProject || !!projectToDeleteId || !!applySlotModal);
+    useScrollLock(!!projectToDeleteId || !!showAddModal || !!editingProject || !!detailProject);
 
     const showToast = (message, type = 'success') => {
         setToast({ message, type });
         setTimeout(() => setToast(null), 3000);
     };
 
+    // ── Fetch users ───────────────────────────────────────────────────────
     useEffect(() => {
         const fetchUsers = async () => {
             const { data, error } = await supabase
                 .from('profiles')
                 .select('*')
                 .neq('id', currentUser?.id);
-            
+
             if (!error && data) {
                 setUsers(data);
-                // Lokal bazanı da yeniləyək ki, digər yerlərdə də düzəlsin
-                const localUsers = JSON.parse(localStorage.getItem('lu_users')) || [];
                 localStorage.setItem('lu_users', JSON.stringify(data));
             } else {
-                // Əgər Supabase-dən gəlməsə, ehtiyat variant kimi köhnə üsulla davam et
                 setUsers(DB.get('users').filter(u => u.id !== currentUser?.id));
             }
         };
-
         fetchUsers();
-        projectsService.getAll().then(setProjects);
     }, [currentUser?.id]);
 
-    // Get unique fields for the dropdown
-    const availableFields = ['all', ...new Set(users.map(u => u.field))];
-    const availableLevels = ['all', 'Başlanğıc', 'Orta', 'Qabaqcıl'];
+    // ── Fetch marketplace projects ────────────────────────────────────────
+    useEffect(() => {
+        if (tab !== 'projects') return;
+        const fetchMarketplace = async () => {
+            setMarketplaceLoading(true);
+            try {
+                const projects = await marketplaceService.getAll();
+                setMarketplaceProjects(projects);
+                if (currentUser?.id) {
+                    const ids = await marketplaceService.getUserStarredIds(currentUser.id);
+                    setUserStarredIds(new Set(ids));
+                }
+            } finally {
+                setMarketplaceLoading(false);
+            }
+        };
+        fetchMarketplace();
+    }, [tab, currentUser?.id]);
 
+    // ── People handlers ───────────────────────────────────────────────────
     const handleFollow = async (targetId) => {
         if (!currentUser) return;
-        
+
         const targetIdx = users.findIndex(u => u.id === targetId);
         if (targetIdx === -1) return;
 
@@ -95,21 +115,17 @@ export default function Discover({ onNavigate }) {
 
         const newMyFollowing = isFollowing
             ? (currentUser.following || []).filter(id => id !== targetId)
-            : (currentUser.following || []).includes(targetId) ? (currentUser.following || []) : [...(currentUser.following || []), targetId];
+            : [...(currentUser.following || []).filter(id => id !== targetId), targetId];
 
         const newTargetFollowers = isFollowing
             ? (targetUser.followers || []).filter(id => id !== currentUser.id)
-            : (targetUser.followers || []).includes(currentUser.id) ? (targetUser.followers || []) : [...(targetUser.followers || []), currentUser.id];
+            : [...(targetUser.followers || []).filter(id => id !== currentUser.id), currentUser.id];
 
-        // Optimistic UI Update
         const newUsers = [...users];
         newUsers[targetIdx] = { ...targetUser, followers: newTargetFollowers };
         setUsers(newUsers);
-        
-        // Optimistically update currentUser so the button changes instantly
         setCurrentUser(prev => ({ ...prev, following: newMyFollowing }));
 
-        // Update localStorage
         const localUsers = DB.get('users');
         const lMeIdx = localUsers.findIndex(u => u.id === currentUser.id);
         const lTargetIdx = localUsers.findIndex(u => u.id === targetId);
@@ -117,25 +133,9 @@ export default function Discover({ onNavigate }) {
         if (lTargetIdx !== -1) localUsers[lTargetIdx].followers = newTargetFollowers;
         DB.set('users', localUsers);
 
-        // Update Supabase
         try {
-            const { data, error: updateErr } = await supabase
-                .from('profiles')
-                .update({ following: newMyFollowing })
-                .eq('id', currentUser.id)
-                .select();
-                
-            if (updateErr) {
-                console.error("Supabase update error:", updateErr);
-                alert("Yeniləmə xətası: " + updateErr.message);
-            } else if (!data || data.length === 0) {
-                alert("Profil məlumatınız məlumat bazasında tapılmadı. Zəhmət olmasa hesabdan çıxıb yenidən daxil olun!");
-            }
-            
-            // This might fail due to RLS, but we don't want it to block the UI
-            supabase.from('profiles').update({ followers: newTargetFollowers }).eq('id', targetId).then(({error}) => {
-                if (error) console.error("Target followers RLS blocked:", error.message);
-            });
+            await supabase.from('profiles').update({ following: newMyFollowing }).eq('id', currentUser.id);
+            supabase.from('profiles').update({ followers: newTargetFollowers }).eq('id', targetId);
 
             if (!isFollowing) {
                 addNotification({
@@ -148,7 +148,7 @@ export default function Discover({ onNavigate }) {
                 });
             }
         } catch (err) {
-            console.error('Follow update error in Discover:', err);
+            console.error('Follow update error:', err);
         }
     };
 
@@ -156,124 +156,103 @@ export default function Discover({ onNavigate }) {
         onNavigate('messages', { userId: targetUserId });
     };
 
-    const handleApply = async (projectId) => {
-        if (!currentUser) return;
-        const project = projects.find(p => p.id === projectId);
-        if (!project) return;
-
-        const alreadyApplied = project.applicants?.some(a =>
-            (typeof a === 'object' ? a.id : a) === currentUser.id
-        );
-        if (alreadyApplied) {
-            showToast(t('discover.project.alreadyApplied'), 'info');
-            return;
-        }
-
-        const roleSlots = normalizeRoleSlots(project);
-        if (roleSlots.length > 0) {
-            const openSlots = getOpenSlots(roleSlots);
-            setApplySlotModal({ projectId, openSlots });
-            return;
-        }
-
-        const updated = await projectsService.apply(projectId, { id: currentUser.id, status: 'pending' });
-        if (updated) {
-            setProjects(prev => prev.map(p => p.id === projectId ? updated : p));
-            showToast(t('discover.project.applySuccess'), 'success');
-            addNotification({
-                toUserId: project.authorId,
-                fromUserId: currentUser.id,
-                type: 'project_apply',
-                text: `"${project.title}" layihənizə müraciət etdi`,
-                route: 'discover',
-                routeParams: {},
-            });
-        }
-    };
-
-    const handleApplyWithSlot = async (projectId, slotId) => {
-        if (!currentUser) return;
-        const project = projects.find(p => p.id === projectId);
-        if (!project) return;
-
-        const updated = await projectsService.apply(projectId, { id: currentUser.id, status: 'pending', roleSlot: slotId });
-        if (updated) {
-            setProjects(prev => prev.map(p => p.id === projectId ? updated : p));
-            setApplySlotModal(null);
-            showToast(t('discover.project.applySuccess'), 'success');
-            addNotification({
-                toUserId: project.authorId,
-                fromUserId: currentUser.id,
-                type: 'project_apply',
-                text: `"${project.title}" layihənizə müraciət etdi`,
-                route: 'discover',
-                routeParams: {},
-            });
-        }
-    };
-
-    const handleDeleteProject = (projectId) => {
-        setProjectToDeleteId(projectId);
-        setOpenOptionsId(null);
-    };
-
-    const confirmDelete = async () => {
-        await projectsService.delete(projectToDeleteId);
-        setProjects(prev => prev.filter(p => p.id !== projectToDeleteId));
-        setProjectToDeleteId(null);
-    };
-
-    const handleToggleStatus = async (projectId) => {
-        const project = projects.find(p => p.id === projectId);
-        if (!project) return;
-        const newStatus = project.status === 'active' ? 'closed' : 'active';
-        const updated = await projectsService.update(projectId, { status: newStatus });
-        if (updated) setProjects(prev => prev.map(p => p.id === projectId ? updated : p));
-        setOpenOptionsId(null);
-    };
-
-    const handleCompleteProject = async (projectId) => {
-        const updated = await projectsService.update(projectId, { status: 'completed' });
-        if (updated) setProjects(prev => prev.map(p => p.id === projectId ? updated : p));
-        setOpenOptionsId(null);
-    };
-
     const handleViewProfile = (targetUserId) => {
         onNavigate('profile', { userId: targetUserId });
     };
 
-    const filteredUsers = users.filter(u => {
-        const matchesSearch = u.name.toLowerCase().includes(search.toLowerCase()) ||
-            u.field.toLowerCase().includes(search.toLowerCase()) ||
-            u.skills?.some(s => s.n.toLowerCase().includes(search.toLowerCase()));
-        const matchesLevel = levelFilter === 'all' || u.level === levelFilter;
-        const matchesField = fieldFilter === 'all' || u.field === fieldFilter;
-        return matchesSearch && matchesLevel && matchesField;
-    }).sort((a, b) => {
-        if (sortBy === 'skills') return (b.skills?.length || 0) - (a.skills?.length || 0);
-        if (sortBy === 'popular') return (b.followers?.length || 0) - (a.followers?.length || 0);
-        return 0;
-    });
+    // ── Marketplace handlers ──────────────────────────────────────────────
+    const handleMarketplaceStar = async (projectId) => {
+        if (!currentUser) return;
+        const isCurrentlyStarred = userStarredIds.has(projectId);
 
-    const filteredProjects = projects.filter(p => {
-        // 'closed' layihələr kəşf etdə görünmür — yalnız sahibinə və qəbul edilmiş üzvlərə görünür
-        if (p.status === 'closed') {
-            const isOwner = p.authorId === currentUser?.id;
-            const isAcceptedMember = (p.applicants || []).some(a =>
-                typeof a === 'object' && a.id === currentUser?.id && a.status === 'accepted'
-            );
-            if (!isOwner && !isAcceptedMember) return false;
+        const newStarredIds = new Set(userStarredIds);
+        if (isCurrentlyStarred) {
+            newStarredIds.delete(projectId);
+        } else {
+            newStarredIds.add(projectId);
         }
-        const matchesSearch = p.title.toLowerCase().includes(search.toLowerCase()) ||
-            p.desc.toLowerCase().includes(search.toLowerCase()) ||
-            p.skills?.some(s => s.toLowerCase().includes(search.toLowerCase()));
-        return matchesSearch;
-    }).sort((a, b) => {
-        if (sortBy === 'newest') return (b.createdAt || 0) - (a.createdAt || 0);
-        if (sortBy === 'popular') return (getUser(b.authorId)?.followers?.length || 0) - (getUser(a.authorId)?.followers?.length || 0);
-        return 0;
+        setUserStarredIds(newStarredIds);
+        setMarketplaceProjects(prev => prev.map(p =>
+            p.id === projectId
+                ? { ...p, starsCount: isCurrentlyStarred ? p.starsCount - 1 : p.starsCount + 1 }
+                : p
+        ));
+
+        try {
+            if (isCurrentlyStarred) {
+                await marketplaceService.unstar(projectId, currentUser.id);
+            } else {
+                await marketplaceService.star(projectId, currentUser.id);
+            }
+        } catch (err) {
+            setUserStarredIds(userStarredIds);
+            setMarketplaceProjects(prev => prev.map(p =>
+                p.id === projectId
+                    ? { ...p, starsCount: isCurrentlyStarred ? p.starsCount + 1 : p.starsCount - 1 }
+                    : p
+            ));
+            showToast(t('marketplace.error.generic'), 'error');
+        }
+    };
+
+    const handleMarketplaceDelete = (projectId) => {
+        setProjectToDeleteId('marketplace:' + projectId);
+    };
+
+    const confirmMarketplaceDelete = async (projectId) => {
+        try {
+            await marketplaceService.delete(projectId);
+            setMarketplaceProjects(prev => prev.filter(p => p.id !== projectId));
+            showToast(t('marketplace.success.deleted'), 'success');
+        } catch (err) {
+            showToast(t('marketplace.error.generic'), 'error');
+        }
+        setProjectToDeleteId(null);
+    };
+
+    const confirmDelete = async () => {
+        if (typeof projectToDeleteId === 'string' && projectToDeleteId.startsWith('marketplace:')) {
+            const mpId = projectToDeleteId.replace('marketplace:', '');
+            await confirmMarketplaceDelete(mpId);
+            return;
+        }
+        setProjectToDeleteId(null);
+    };
+
+    const handleMarketplaceSubmit = async (data) => {
+        try {
+            if (editingProject) {
+                const updated = await marketplaceService.update(editingProject.id, data);
+                setMarketplaceProjects(prev => prev.map(p => p.id === updated.id ? updated : p));
+                setEditingProject(null);
+                showToast(t('marketplace.success.updated'), 'success');
+            } else {
+                const created = await marketplaceService.create(data, currentUser.id);
+                setMarketplaceProjects(prev => [created, ...prev]);
+                setShowAddModal(false);
+                showToast(t('marketplace.success.created'), 'success');
+            }
+        } catch (err) {
+            showToast(t('marketplace.error.generic'), 'error');
+        }
+    };
+
+    // ── Computed ──────────────────────────────────────────────────────────
+    const filteredUsers = users.filter(u => {
+        return u.name.toLowerCase().includes(search.toLowerCase()) ||
+            u.field?.toLowerCase().includes(search.toLowerCase()) ||
+            u.skills?.some(s => s.n?.toLowerCase().includes(search.toLowerCase()));
     });
 
+    const filteredMarketplaceProjects = sortProjects(
+        filterByCategory(
+            filterBySearch(marketplaceProjects, marketplaceSearch),
+            marketplaceCategoryFilter
+        ),
+        marketplaceSortBy
+    );
+
+    // ── Badge helpers ─────────────────────────────────────────────────────
     const getLevelBadge = (level) => {
         switch (level) {
             case 'Qabaqcıl': return 'bg-emerald-500/10 text-emerald-500';
@@ -283,24 +262,10 @@ export default function Discover({ onNavigate }) {
         }
     };
 
-    const formatDate = (ts) => {
-        if (!ts) return '';
-        const d = new Date(ts);
-        return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
-    };
-
-    const getApplicantCount = (applicants) => {
-        return (applicants || []).length;
-    };
-
-    const hasApplied = (applicants) => {
-        if (!currentUser || !applicants) return false;
-        return applicants.some(a => (typeof a === 'object' ? a.id : a) === currentUser.id);
-    };
-
+    // ─────────────────────────────────────────────────────────────────────
     return (
         <>
-            {/* Toast Bildirişi */}
+            {/* Toast */}
             {toast && (
                 <div className={`fixed bottom-24 md:bottom-8 left-1/2 -translate-x-1/2 z-[200] px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 text-sm font-semibold anim-up transition-all ${
                     toast.type === 'success' ? 'bg-emerald-500 text-white' :
@@ -311,17 +276,21 @@ export default function Discover({ onNavigate }) {
                     {toast.message}
                 </div>
             )}
+
             <div className="max-w-7xl mx-auto px-4 sm:px-6 anim-up">
-                {/* Header Section */}
+                {/* ── Header ── */}
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-8 gap-6">
                     <div>
-                        <h1 className="text-4xl font-bold text-neutral-900 dark:text-white mb-2 tracking-tight">{t('discover.title')}</h1>
+                        <h1 className="text-4xl font-bold text-neutral-900 dark:text-white mb-2 tracking-tight">
+                            {t('discover.title')}
+                        </h1>
                         <p className="text-neutral-500 text-base font-light">
-                            {tab === 'people' ? t('discover.peopleDesc') : t('discover.projectsDesc')}
+                            {tab === 'people' ? t('discover.peopleDesc') : t('marketplace.tabDesc')}
                         </p>
                     </div>
 
                     <div className="flex flex-col sm:items-end gap-6 w-full sm:w-auto">
+                        {/* ── 2-tab toggle ── */}
                         <div className="relative flex p-1 bg-black/5 dark:bg-white/5 rounded-xl border border-black/5 dark:border-white/5 shadow-inner">
                             <div
                                 className="absolute top-1 bottom-1 w-[calc(50%-4px)] bg-white dark:bg-[#1a1a1a] rounded-lg shadow-xl border border-black/5 dark:border-white/5 transition-transform duration-300 ease-in-out"
@@ -341,20 +310,21 @@ export default function Discover({ onNavigate }) {
                             </button>
                         </div>
 
+                        {/* Add project button — only on projects tab */}
                         {tab === 'projects' && (
                             <Button
-                                onClick={() => onNavigate('new-project')}
+                                onClick={() => setShowAddModal(true)}
                                 variant="primary"
                                 size="md"
                                 className="shadow-lg shadow-brand-500/20 anim-up"
                             >
-                                <Icon icon="mdi:plus" className="text-lg" /> {t('discover.createProject')}
+                                <Icon icon="mdi:plus" className="text-lg" /> {t('marketplace.addProject')}
                             </Button>
                         )}
                     </div>
                 </div>
 
-                {/* Search and Filters */}
+                {/* ── Search / filters ── */}
                 {tab === 'people' && (
                     <div className="flex flex-col lg:flex-row gap-4 mb-12">
                         <div className="flex-1 relative group">
@@ -364,25 +334,65 @@ export default function Discover({ onNavigate }) {
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
                                 placeholder={t('discover.searchPlaceholder')}
-                                className="w-full bg-white dark:bg-[#0a0a0a] border border-black/8 dark:border-white/10 rounded-2xl pl-14 pr-6 py-4.5 text-sm text-neutral-900 dark:text-white placeholder-neutral-400 dark:placeholder-neutral-600 focus:outline-none focus:border-brand-500/50 focus:bg-neutral-50 dark:focus:bg-black transition-all shadow-sm"
+                                className="w-full bg-white dark:bg-[#0a0a0a] border border-black/8 dark:border-white/10 rounded-2xl pl-14 pr-6 py-4 text-sm text-neutral-900 dark:text-white placeholder-neutral-400 dark:placeholder-neutral-600 focus:outline-none focus:border-brand-500/50 transition-all shadow-sm"
                             />
                         </div>
                     </div>
                 )}
 
-                {/* Content Grid */}
+                {tab === 'projects' && (
+                    <div className="flex flex-col sm:flex-row gap-3 mb-8">
+                        <div className="flex-1 relative group">
+                            <Icon icon="mdi:magnify" className="absolute left-5 top-1/2 -translate-y-1/2 text-neutral-400 text-xl group-focus-within:text-brand-500 transition-colors" />
+                            <input
+                                type="text"
+                                value={marketplaceSearch}
+                                onChange={(e) => setMarketplaceSearch(e.target.value)}
+                                placeholder={t('discover.searchPlaceholder')}
+                                className="w-full bg-white dark:bg-[#0a0a0a] border border-black/8 dark:border-white/10 rounded-2xl pl-14 pr-6 py-4 text-sm text-neutral-900 dark:text-white placeholder-neutral-400 dark:placeholder-neutral-600 focus:outline-none focus:border-brand-500/50 transition-all shadow-sm"
+                            />
+                        </div>
+                        <select
+                            value={marketplaceCategoryFilter}
+                            onChange={(e) => setMarketplaceCategoryFilter(e.target.value)}
+                            className="bg-white dark:bg-[#0a0a0a] border border-black/8 dark:border-white/10 rounded-2xl px-4 py-4 text-sm text-neutral-700 dark:text-neutral-300 focus:outline-none focus:border-brand-500/50 transition-all"
+                        >
+                            <option value="all">{t('marketplace.filter.allCategories')}</option>
+                            <option value="Web">Web</option>
+                            <option value="Mobile">Mobile</option>
+                            <option value="AI/ML">AI/ML</option>
+                            <option value="Tool">Tool</option>
+                            <option value="Game">Game</option>
+                            <option value="Other">Other</option>
+                        </select>
+                        <select
+                            value={marketplaceSortBy}
+                            onChange={(e) => setMarketplaceSortBy(e.target.value)}
+                            className="bg-white dark:bg-[#0a0a0a] border border-black/8 dark:border-white/10 rounded-2xl px-4 py-4 text-sm text-neutral-700 dark:text-neutral-300 focus:outline-none focus:border-brand-500/50 transition-all"
+                        >
+                            <option value="newest">{t('marketplace.sort.newest')}</option>
+                            <option value="stars">{t('marketplace.sort.stars')}</option>
+                            <option value="views">{t('marketplace.sort.views')}</option>
+                        </select>
+                    </div>
+                )}
+
+                {/* ── Content ── */}
                 {tab === 'people' ? (
                     filteredUsers.length > 0 ? (
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                             {filteredUsers.map((u, i) => {
                                 const isFollowing = currentUser?.following?.includes(u.id);
-
                                 return (
-                                    <div key={u.id} className="bg-white dark:bg-[#0a0a0a]/60 backdrop-blur-xl border border-black/8 dark:border-white/10 rounded-[36px] p-5 sm:p-7 anim-up flex flex-col group hover:border-brand-500/30 transition-all duration-500 shadow-sm hover:shadow-2xl dark:hover:shadow-brand-500/5" style={{ animationDelay: `${i * 0.05}s` }}>
+                                    <div
+                                        key={u.id}
+                                        className="bg-white dark:bg-[#0a0a0a]/60 backdrop-blur-xl border border-black/8 dark:border-white/10 rounded-[36px] p-5 sm:p-7 anim-up flex flex-col group hover:border-brand-500/30 transition-all duration-500 shadow-sm hover:shadow-2xl"
+                                        style={{ animationDelay: `${i * 0.05}s` }}
+                                    >
                                         <div className="flex items-start justify-between mb-6 gap-3">
                                             <div className="flex items-center gap-4 min-w-0 flex-1">
                                                 <div className={`w-16 h-16 rounded-full bg-gradient-to-br ${u.grad} flex items-center justify-center text-xl font-bold shrink-0 shadow-lg shadow-black/10 ring-4 ring-white dark:ring-white/5`}>
-                                                    {u.avatar ? <img src={u.avatar} className="w-full h-full object-cover rounded-full" /> : initials(u.name)}
+                                                    {u.avatar ? <img src={u.avatar} className="w-full h-full object-cover rounded-full" alt={u.name} /> : initials(u.name)}
                                                 </div>
                                                 <div className="min-w-0 flex-1">
                                                     <h3 className="text-lg font-bold text-neutral-900 dark:text-white group-hover:text-brand-500 transition-colors leading-tight truncate">{u.name}</h3>
@@ -394,274 +404,87 @@ export default function Discover({ onNavigate }) {
                                             </span>
                                         </div>
 
-                                    <div className="mb-4">
-                                        <p className="text-[11px] font-bold text-neutral-400 uppercase tracking-widest mb-2">{translateField(u.field, t)}</p>
-                                        <p className="text-[13px] text-neutral-600 dark:text-neutral-400 font-normal leading-relaxed line-clamp-2 h-10">
-                                            {u.bio || t('profile.noBio')}
-                                        </p>
-                                    </div>
+                                        <div className="mb-4">
+                                            <p className="text-[11px] font-bold text-neutral-400 uppercase tracking-widest mb-2">{translateField(u.field, t)}</p>
+                                            <p className="text-[13px] text-neutral-600 dark:text-neutral-400 font-normal leading-relaxed line-clamp-2 h-10">
+                                                {u.bio || t('profile.noBio')}
+                                            </p>
+                                        </div>
 
-                                    <div className="flex flex-wrap gap-2 mb-8 flex-1 content-start">
-                                        {u.skills?.slice(0, 4).map((sk, si) => (
-                                            <span key={si} className="px-2.5 py-1 bg-black/[0.04] dark:bg-white/[0.04] border border-black/5 dark:border-white/5 rounded-lg text-[10px] font-bold text-neutral-500 dark:text-neutral-400 group-hover:border-brand-500/20 transition-colors">
-                                                {sk.n}
-                                            </span>
-                                        ))}
-                                    </div>
+                                        <div className="flex flex-wrap gap-2 mb-8 flex-1 content-start">
+                                            {u.skills?.slice(0, 4).map((sk, si) => (
+                                                <span key={si} className="px-2.5 py-1 bg-black/[0.04] dark:bg-white/[0.04] border border-black/5 dark:border-white/5 rounded-lg text-[10px] font-bold text-neutral-500 dark:text-neutral-400 group-hover:border-brand-500/20 transition-colors">
+                                                    {sk.n}
+                                                </span>
+                                            ))}
+                                        </div>
 
-                                    <div className="flex items-center gap-3">
-                                        <Button
-                                            onClick={() => handleViewProfile(u.id)}
-                                            variant="secondary"
-                                            size="sm"
-                                            className="flex-1 py-3"
-                                        >
-                                            {t('discover.profile')}
-                                        </Button>
-                                        <Button
-                                            onClick={() => handleMessage(u.id)}
-                                            variant="ghost"
-                                            size="sm"
-                                            className="!w-11 !h-11 !p-0 !rounded-2xl"
-                                        >
-                                            <Icon icon="mdi:chat-processing-outline" className="text-xl" />
-                                        </Button>
-                                        <Button
-                                            onClick={() => handleFollow(u.id)}
-                                            variant={isFollowing ? "secondary" : "ghost"}
-                                            size="sm"
-                                            className="!w-11 !h-11 !p-0 !rounded-2xl"
-                                        >
-                                            <Icon icon={isFollowing ? "mdi:account-check" : "mdi:account-plus-outline"} className="text-xl" />
-                                        </Button>
+                                        <div className="flex items-center gap-3">
+                                            <Button onClick={() => handleViewProfile(u.id)} variant="secondary" size="sm" className="flex-1 py-3">
+                                                {t('discover.profile')}
+                                            </Button>
+                                            <Button onClick={() => handleMessage(u.id)} variant="ghost" size="sm" className="!w-11 !h-11 !p-0 !rounded-2xl">
+                                                <Icon icon="mdi:chat-processing-outline" className="text-xl" />
+                                            </Button>
+                                            <Button onClick={() => handleFollow(u.id)} variant={isFollowing ? 'secondary' : 'ghost'} size="sm" className="!w-11 !h-11 !p-0 !rounded-2xl">
+                                                <Icon icon={isFollowing ? 'mdi:account-check' : 'mdi:account-plus-outline'} className="text-xl" />
+                                            </Button>
+                                        </div>
                                     </div>
-                                </div>
-                            );
-                        })}
-                    </div>
+                                );
+                            })}
+                        </div>
+                    ) : (
+                        <div className="py-20 flex justify-center">
+                            <EmptyState
+                                icon="mdi:account-search-outline"
+                                title={t('discover.noUsersTitle')}
+                                description={t('discover.noUsersDesc')}
+                                actionLabel={t('discover.clearFilters')}
+                                onAction={() => setSearch('')}
+                            />
+                        </div>
+                    )
                 ) : (
-                    <div className="py-20 flex justify-center">
-                        <EmptyState 
-                            icon="mdi:account-search-outline"
-                            title={t('discover.noUsersTitle')}
-                            description={t('discover.noUsersDesc')}
-                            actionLabel={t('discover.clearFilters')}
-                            onAction={() => { setSearch(''); setLevelFilter('all'); setFieldFilter('all'); }}
-                        />
-                    </div>
-                )
-            ) : (
-                filteredProjects.length > 0 ? (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
-                        {filteredProjects.map((p, i) => {
-                            const author = getUser(p.authorId);
-                            const applicantCount = getApplicantCount(p.applicants);
-                            const alreadyApplied = hasApplied(p.applicants);
-                            const isOwner = p.authorId === currentUser?.id;
-
-                            return (
-                                <div key={p.id} className="bg-white dark:bg-[#0a0a0a]/40 backdrop-blur-xl border border-black/8 dark:border-white/10 rounded-[40px] p-6 sm:p-8 group hover:border-brand-500/30 transition-all duration-500 shadow-sm hover:shadow-2xl anim-up flex flex-col relative overflow-hidden" style={{ animationDelay: `${i * 0.05}s` }}>
-                                    {/* Gradient Accent */}
-                                    <div className={`absolute top-0 left-0 w-2 h-full bg-gradient-to-b ${p.grad} opacity-70`} />
-
-                                    <div className="flex items-start justify-between mb-6 pl-4">
-                                        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-5">
-                                            <div className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${p.grad} flex items-center justify-center shrink-0 shadow-lg shadow-black/10`}>
-                                                <Icon icon="mdi:folder-star-outline" className="text-white text-3xl" />
-                                            </div>
-                                            <div className="min-w-0">
-                                                <h3 className="text-xl font-bold text-neutral-900 dark:text-white mb-1.5 leading-tight group-hover:text-brand-500 transition-colors truncate">{p.title}</h3>
-                                                <div className="flex items-center gap-2 text-xs text-neutral-500 font-semibold">
-                                                    <button
-                                                        onClick={() => onNavigate('profile', { userId: p.authorId })}
-                                                        className="hover:text-brand-500 transition-colors flex items-center gap-1"
-                                                    >
-                                                        <div className="w-5 h-5 rounded-full bg-neutral-200 dark:bg-neutral-800 flex items-center justify-center text-[8px] overflow-hidden">
-                                                            {author?.avatar ? <img src={author.avatar} /> : initials(author?.name)}
-                                                        </div>
-                                                        {author?.name}
-                                                    </button>
-                                                    {p.projectType && (
-                                                        <span className="bg-black/[0.05] dark:bg-white/[0.05] px-2 py-0.5 rounded-md">{p.projectType}</span>
-                                                    )}
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <span className={`px-3 py-1 rounded-full text-[9px] font-bold uppercase tracking-widest ${p.status === 'completed'
-                                                ? 'text-emerald-500 bg-emerald-500/10'
-                                                : p.status === 'closed'
-                                                    ? 'text-amber-500 bg-amber-500/10'
-                                                    : 'text-brand-500 bg-brand-500/10'
-                                            }`}>
-                                            {p.status === 'completed'
-                                                ? t('discover.project.completed')
-                                                : p.status === 'closed'
-                                                    ? t('discover.project.closed', 'Bağlı')
-                                                    : t('discover.project.active')}
-                                        </span>
-                                    </div>
-
-                                    <p className="text-[14px] text-neutral-600 dark:text-neutral-400 font-normal leading-relaxed mb-6 line-clamp-3 min-h-[3.75rem] pl-4">
-                                        {p.desc}
-                                    </p>
-
-                                    <div className="flex flex-wrap gap-2 mb-6 pl-4">
-                                        {p.stage && (
-                                            <span className="px-3 py-1.5 bg-amber-500/5 border border-amber-500/10 rounded-xl text-[10px] font-bold text-amber-600 dark:text-amber-500 flex items-center gap-2">
-                                                <Icon icon="mdi:rocket-outline" className="text-sm" />
-                                                {p.stage}
-                                            </span>
-                                        )}
-                                        {p.documentUrl && (
-                                            <a
-                                                href={p.documentUrl.startsWith('http') ? p.documentUrl : `https://${p.documentUrl}`}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className="px-3 py-1.5 bg-blue-500/5 border border-blue-500/10 rounded-xl text-[10px] font-bold text-blue-600 dark:text-blue-400 hover:bg-blue-500/10 transition-all flex items-center gap-2"
-                                                onClick={(e) => e.stopPropagation()}
-                                            >
-                                                <Icon icon="mdi:link-variant" className="text-sm" />
-                                                {t('discover.project.document', 'Sənəd')}
-                                            </a>
-                                        )}
-                                    </div>
-
-                                    {/* Skills */}
-                                    <div className="flex flex-wrap gap-2 mb-8 pl-4">
-                                        {p.skills?.slice(0, 4).map((sk, si) => (
-                                            <span key={si} className="px-3 py-1.5 bg-black/[0.04] dark:bg-white/[0.04] border border-black/5 dark:border-white/5 rounded-xl text-[10px] font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-tight">{sk}</span>
-                                        ))}
-                                    </div>
-
-                                    {/* Role Slots */}
-                                    {(() => {
-                                        const roleSlots = normalizeRoleSlots(p);
-                                        if (roleSlots.length === 0) return null;
-                                        return (
-                                            <div className="mb-6 pl-4">
-                                                <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest mb-2.5 flex items-center gap-1.5">
-                                                    <Icon icon="mdi:account-multiple-outline" className="text-sm" />
-                                                    Rol Yuvaları
-                                                </p>
-                                                <div className="flex flex-wrap gap-2">
-                                                    {roleSlots.map(slot => (
-                                                        <div key={slot.id} className="flex items-center gap-1.5 px-3 py-1.5 bg-black/[0.03] dark:bg-white/[0.03] border border-black/5 dark:border-white/5 rounded-xl">
-                                                            <span className="text-[11px] font-semibold text-neutral-600 dark:text-neutral-300">{slot.category}</span>
-                                                            <span className="text-[10px] text-neutral-400 font-medium" title={`${slot.filledCount} yer tutulub, cəmi ${slot.count} yer`}>
-                                                                {slot.filledCount}/{slot.count} nəfər
-                                                            </span>
-                                                            {slot.status === 'open' ? (
-                                                                <span className="px-1.5 py-0.5 bg-emerald-500/10 text-emerald-500 rounded-md text-[9px] font-bold uppercase tracking-wide">Açıq</span>
-                                                            ) : (
-                                                                <span className="px-1.5 py-0.5 bg-red-500/10 text-red-500 rounded-md text-[9px] font-bold uppercase tracking-wide">Dolu</span>
-                                                            )}
-                                                        </div>
-                                                    ))}
-                                                </div>
-                                            </div>
-                                        );
-                                    })()}
-
-                                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mt-auto pt-6 border-t border-black/8 dark:border-white/10 pl-4">
-                                        <div className="flex items-center gap-4 text-[11px] font-bold text-neutral-400 uppercase tracking-widest">
-                                            <span className="flex items-center gap-1.5">
-                                                <Icon icon="mdi:account-group-outline" className="text-base" />
-                                                {applicantCount}
-                                            </span>
-                                            <span className="flex items-center gap-1.5">
-                                                <Icon icon="mdi:clock-outline" className="text-base" />
-                                                {formatDate(p.createdAt)}
-                                            </span>
-                                        </div>
-
-                                        <div className="flex items-center gap-2 relative">
-                                            {isOwner ? (
-                                                <>
-                                                    <Button
-                                                        onClick={() => setSelectedApplicantsProject(p)}
-                                                        variant="secondary"
-                                                        size="sm"
-                                                        className="!px-4 !py-2.5 text-[10px]"
-                                                    >
-                                                        Müraciətlər
-                                                        {applicantCount > 0 && <span className="ml-1 px-1.5 bg-brand-500 text-white rounded-full">{applicantCount}</span>}
-                                                    </Button>
-                                                    <Button
-                                                        onClick={() => setOpenOptionsId(openOptionsId === p.id ? null : p.id)}
-                                                        variant="ghost"
-                                                        size="sm"
-                                                        className="!w-10 !h-10 !p-0"
-                                                    >
-                                                        <Icon icon="mdi:dots-vertical" className="text-xl" />
-                                                    </Button>
-                                                    {openOptionsId === p.id && (
-                                                        <>
-                                                            <div className="fixed inset-0 z-40" onClick={() => setOpenOptionsId(null)} />
-                                                            <div className="absolute bottom-full right-0 mb-3 w-52 bg-white dark:bg-[#0a0a0a] border border-black/8 dark:border-white/10 rounded-[24px] shadow-2xl py-2 z-50 anim-up overflow-hidden">
-                                                                <button onClick={() => { onNavigate('new-project', { projectId: p.id }); setOpenOptionsId(null); }} className="w-full px-5 py-3 flex items-center gap-3 text-xs font-bold text-neutral-600 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-white/5 transition-all text-left">
-                                                                    <Icon icon="mdi:pencil-outline" className="text-lg text-brand-500" /> Redaktə et
-                                                                </button>
-                                                                <button onClick={() => handleToggleStatus(p.id)} className="w-full px-5 py-3 flex items-center gap-3 text-xs font-bold text-neutral-600 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-white/5 transition-all text-left">
-                                                                    <Icon icon={p.status === 'active' ? "mdi:lock-outline" : "mdi:lock-open-outline"} className="text-lg text-amber-500" /> {p.status === 'active' ? 'Bağla' : 'Aç'}
-                                                                </button>
-                                                                <button onClick={() => handleDeleteProject(p.id)} className="w-full px-5 py-3 flex items-center gap-3 text-xs font-bold text-rose-500 hover:bg-rose-500/5 transition-all text-left">
-                                                                    <Icon icon="mdi:delete-outline" className="text-lg" /> Sil
-                                                                </button>
-                                                            </div>
-                                                        </>
-                                                    )}
-                                                </>
-                                            ) : (
-                                                <Button
-                                                    onClick={() => handleApply(p.id)}
-                                                    disabled={alreadyApplied || p.status === 'completed' || p.status === 'closed' || allSlotsClosed(normalizeRoleSlots(p))}
-                                                    variant={alreadyApplied ? "secondary" : "primary"}
-                                                    size="sm"
-                                                    className="!px-6 shadow-brand-500/20"
-                                                >
-                                                    <Icon icon={alreadyApplied ? "mdi:check-circle-outline" : "mdi:rocket-launch-outline"} className="text-base" />
-                                                    {alreadyApplied
-                                                        ? t('discover.project.applied')
-                                                        : allSlotsClosed(normalizeRoleSlots(p))
-                                                            ? 'Bütün yerlər doludur'
-                                                            : t('discover.project.apply')}
-                                                </Button>
-                                            )}
-                                        </div>
-                                    </div>
-                                </div>
-                            );
-                        })}
-                    </div>
-                ) : (
-                    <div className="py-20 flex justify-center">
-                        <EmptyState 
-                            icon="mdi:folder-search-outline"
-                            title={t('discover.noProjectsTitle')}
-                            description={t('discover.noProjectsDesc')}
-                            actionLabel={t('discover.clearFilters')}
-                            onAction={() => { setSearch(''); setLevelFilter('all'); setFieldFilter('all'); }}
-                        />
-                    </div>
-                )
-            )}
+                    /* ── Marketplace (Projects tab) ── */
+                    marketplaceLoading ? (
+                        <div className="flex justify-center py-20">
+                            <LoadingSpinner />
+                        </div>
+                    ) : filteredMarketplaceProjects.length === 0 ? (
+                        <div className="py-20 flex justify-center">
+                            <EmptyState
+                                icon="mdi:storefront-outline"
+                                title={marketplaceSearch || marketplaceCategoryFilter !== 'all' ? t('marketplace.empty.searchTitle') : t('marketplace.empty.title')}
+                                description={marketplaceSearch || marketplaceCategoryFilter !== 'all' ? t('marketplace.empty.searchDesc') : t('marketplace.empty.desc')}
+                            />
+                        </div>
+                    ) : (
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-6">
+                            {filteredMarketplaceProjects.map((project, i) => (
+                                <ShowcaseCard
+                                    key={project.id}
+                                    project={project}
+                                    isStarred={userStarredIds.has(project.id)}
+                                    isOwner={project.authorId === currentUser?.id}
+                                    currentUser={currentUser}
+                                    onStar={handleMarketplaceStar}
+                                    onEdit={(p) => setEditingProject(p)}
+                                    onDelete={handleMarketplaceDelete}
+                                    onClick={(p) => setDetailProject(p)}
+                                    onNavigate={onNavigate}
+                                    style={{ animationDelay: `${i * 0.05}s` }}
+                                />
+                            ))}
+                        </div>
+                    )
+                )}
             </div>
 
-            {selectedApplicantsProject && (
-                <ProjectApplicantsModal
-                    project={selectedApplicantsProject}
-                    onClose={() => setSelectedApplicantsProject(null)}
-                    onNavigate={onNavigate}
-                    onProjectUpdated={(updatedProject) => {
-                        setProjects(prev => prev.map(p => p.id === updatedProject.id ? updatedProject : p));
-                        setSelectedApplicantsProject(updatedProject);
-                    }}
-                />
-            )}
-
+            {/* ── Modals ── */}
             {projectToDeleteId && (
                 <ConfirmModal
-                    title={t('discover.project.delete')}
+                    title={t('marketplace.card.delete')}
                     message={t('newProject.deleteConfirm')}
                     confirmText={t('post.confirmDelete')}
                     cancelText={t('post.cancel')}
@@ -670,60 +493,24 @@ export default function Discover({ onNavigate }) {
                 />
             )}
 
-            {/* Rol Seçim Modalı */}
-            {applySlotModal && (
-                <>
-                    <div className="fixed inset-0 z-[150] bg-black/60 backdrop-blur-sm" onClick={() => setApplySlotModal(null)} />
-                    <div className="fixed inset-0 z-[160] flex items-center justify-center p-4">
-                        <div className="bg-white dark:bg-[#0a0a0a] border border-black/8 dark:border-white/10 rounded-[32px] shadow-2xl w-full max-w-md p-8 anim-up">
-                            <div className="flex items-center justify-between mb-6">
-                                <div>
-                                    <h2 className="text-xl font-bold text-neutral-900 dark:text-white">Rol Seçin</h2>
-                                    <p className="text-sm text-neutral-500 mt-1">Müraciət etmək istədiyiniz rolu seçin</p>
-                                </div>
-                                <button
-                                    onClick={() => setApplySlotModal(null)}
-                                    className="w-10 h-10 flex items-center justify-center rounded-2xl hover:bg-neutral-100 dark:hover:bg-white/5 transition-colors text-neutral-400"
-                                >
-                                    <Icon icon="mdi:close" className="text-xl" />
-                                </button>
-                            </div>
+            {(showAddModal || editingProject) && (
+                <ShowcaseFormModal
+                    mode={editingProject ? 'edit' : 'add'}
+                    initialData={editingProject || undefined}
+                    onSubmit={handleMarketplaceSubmit}
+                    onClose={() => { setShowAddModal(false); setEditingProject(null); }}
+                />
+            )}
 
-                            {applySlotModal.openSlots.length === 0 ? (
-                                <div className="text-center py-8">
-                                    <Icon icon="mdi:lock-outline" className="text-4xl text-neutral-300 dark:text-neutral-600 mb-3 mx-auto" />
-                                    <p className="text-sm font-semibold text-neutral-500">Bütün yerlər doludur</p>
-                                </div>
-                            ) : (
-                                <div className="flex flex-col gap-3">
-                                    {applySlotModal.openSlots.map(slot => (
-                                        <button
-                                            key={slot.id}
-                                            onClick={() => handleApplyWithSlot(applySlotModal.projectId, slot.id)}
-                                            className="flex items-center justify-between px-5 py-4 bg-black/[0.03] dark:bg-white/[0.03] border border-black/8 dark:border-white/8 rounded-2xl hover:border-brand-500/40 hover:bg-brand-500/5 transition-all group text-left"
-                                        >
-                                            <div>
-                                                <p className="text-sm font-bold text-neutral-800 dark:text-white group-hover:text-brand-500 transition-colors">{slot.category}</p>
-                                                <p className="text-[11px] text-neutral-400 mt-0.5">{slot.filledCount}/{slot.count} yer dolu</p>
-                                            </div>
-                                            <div className="flex items-center gap-2">
-                                                <span className="px-2 py-1 bg-emerald-500/10 text-emerald-500 rounded-lg text-[10px] font-bold uppercase tracking-wide">Açıq</span>
-                                                <Icon icon="mdi:arrow-right" className="text-neutral-300 group-hover:text-brand-500 transition-colors" />
-                                            </div>
-                                        </button>
-                                    ))}
-                                </div>
-                            )}
-
-                            <button
-                                onClick={() => setApplySlotModal(null)}
-                                className="w-full mt-4 py-3 rounded-2xl text-sm font-semibold text-neutral-500 hover:bg-neutral-100 dark:hover:bg-white/5 transition-colors"
-                            >
-                                Ləğv et
-                            </button>
-                        </div>
-                    </div>
-                </>
+            {detailProject && (
+                <ShowcaseDetailModal
+                    project={detailProject}
+                    isStarred={userStarredIds.has(detailProject.id)}
+                    currentUser={currentUser}
+                    onStar={handleMarketplaceStar}
+                    onClose={() => setDetailProject(null)}
+                    onNavigate={onNavigate}
+                />
             )}
         </>
     );
